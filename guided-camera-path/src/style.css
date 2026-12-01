@@ -1,0 +1,48 @@
+:root {
+  font: 16px/1.45 system-ui, sans-serif;
+  color: #172738;
+  background: #eef2f5;
+}
+
+body { margin: 0; }
+main { max-width: 90rem; margin: auto; padding: 1.25rem clamp(0.75rem, 3vw, 2.5rem); }
+h1 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.3rem); line-height: 1.15; }
+header p { margin: 0.45rem 0 1rem; }
+
+arcgis-scene {
+  display: block;
+  height: clamp(18rem, 62vh, 46rem);
+  width: 100%;
+  background: #d7e3ed;
+}
+
+.flight {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(14rem, 20rem);
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+  background: #fff;
+}
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+button { font: inherit; padding: 0.35rem 0.8rem; cursor: pointer; }
+#playback { min-width: 5.2rem; }
+button:disabled { cursor: default; }
+button:focus-visible, #seek:focus-visible { outline: 2px solid #006394; outline-offset: 3px; }
+output { font-variant-numeric: tabular-nums; }
+.seek { display: flex; align-items: center; gap: 0.6rem; width: min(100%, 30rem); margin: 0.6rem 0; }
+#seek { flex: 1; min-width: 0; margin: 0; min-height: 1.5rem; accent-color: #006394; }
+#status { margin: 0; font-weight: 600; }
+.hint { margin: 0.25rem 0 0; color: #415364; }
+figure { margin: 0; }
+figcaption { font-size: 0.85rem; font-weight: 650; }
+#route { display: block; width: 100%; max-width: 20rem; background: #f1f5f8; }
+#route polyline { fill: none; stroke: #006394; stroke-width: 3; }
+.waypoint { fill: white; stroke: #006394; stroke-width: 1.5; }
+.number { fill: #172738; font-size: 11px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.current { fill: none; stroke: #a53800; stroke-width: 2.5; }
+.subject, .mountain { fill: #394b5a; }
+.mountain { font-size: 12px; }
+
+@media (max-width: 42rem) {
+  .flight { grid-template-columns: 1fr; }
+}

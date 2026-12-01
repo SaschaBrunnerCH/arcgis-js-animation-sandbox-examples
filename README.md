@@ -10,6 +10,7 @@ for JavaScript. Each project has its own dependencies, lockfile, and README.
 | [Timestamped train](timestamped-train/) | Interpolate positions between irregularly spaced observations on a playback clock. |
 | [Raster Frame Replay](chaiseren-avalanche/) | Animate a terrain-draped raster by swapping saved grid frames. |
 | [3D Mesh Frame Replay](chaiseren-avalanche-mesh/) | Animate a terrain-following mesh by swapping geometry built from the same grid frames. |
+| [Guided 3D Camera Path](guided-camera-path/) | Guide a camera through a fly-in and orbit on a 3D globe at an even speed along a spline. |
 
 ## Run locally
 

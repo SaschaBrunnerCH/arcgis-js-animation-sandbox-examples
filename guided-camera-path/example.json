@@ -1,0 +1,27 @@
+{
+  "id": "guided-camera-path",
+  "title": "Guided 3D Camera Path",
+  "summary": "Guide the camera through a short fly-in and orbit, with visible waypoints and playback controls.",
+  "location": "Eiger, Switzerland",
+  "view": "3d",
+  "technique": "interpolation",
+  "useCase": "guide-camera",
+  "dataType": "route-geometry",
+  "motion": "The camera approaches the Eiger from the northeast, then sweeps around its north face. A marker moves along seven numbered waypoints in a top-down diagram.",
+  "avoidWhen": "Use a simple viewpoint transition for a single camera move. Leave the camera still when viewers need to compare changes in a dataset from the same view.",
+  "understand": {
+    "why": "Guide the viewer's attention with a repeatable camera flight instead of changing the scene's data.",
+    "data": "Seven camera positions and a fixed point on the mountain are authored in LV95 metres and projected to WGS84 for the globe.",
+    "time": "An independent 16-second camera clock selects distance along a sampled spline. The view camera updates directly on each animation frame; pausing stops the camera clock.",
+    "change": "Move the waypoints or subject in src/path.ts and adjust the duration. Inspect clearance, horizon and framing along the new route before using it."
+  },
+  "notices": [
+    {
+      "kind": "info",
+      "title": "Online World Imagery and World Elevation",
+      "message": "The globe uses public Esri imagery and elevation services. No sign-in or API key is needed."
+    }
+  ],
+  "excerpt": "src/path.ts",
+  "files": ["src/main.ts", "src/path.ts", "src/style.css", "test/path.test.ts"]
+}
