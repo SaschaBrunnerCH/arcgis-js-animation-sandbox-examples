@@ -7,6 +7,8 @@
   "technique": "interpolation",
   "useCase": "replay-observations",
   "dataType": "timestamped-positions",
+  "motion": "An orange dot travels along the lakeshore rail line south of Zurich's centre, passing small blue rings that mark the recorded positions. It speeds up and slows down between the rings because the recorded times are unevenly spaced.",
+  "avoidWhen": "Avoid it when you only need to show direction along a line, or when the moving object must follow the track exactly between records: it moves in straight lines from one observation to the next.",
   "understand": {
     "why": "Observations arrive at irregular times. The example finds the two observations around the playback time and interpolates inside that real time gap, so the train speeds up and slows down as the data says.",
     "data": "Ten timestamped positions on the rail line in Web Mercator. The rail line is traced from OpenStreetMap; the timestamps are synthetic.",
