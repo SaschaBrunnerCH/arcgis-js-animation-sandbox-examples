@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="example-digest" content="standalone" />
+    <title>Guided 3D Camera Path</title>
+    <link rel="icon" href="data:;base64,=" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Guided 3D Camera Path</h1>
+        <p>Fly toward the Eiger, then arc around its north face. The camera follows seven authored waypoints.</p>
+      </header>
+      <arcgis-scene id="view" viewing-mode="global" aria-label="3D globe centered on the Eiger"></arcgis-scene>
+      <div class="flight">
+        <section aria-label="Camera playback">
+          <div class="controls">
+            <button type="button" id="playback" disabled>Play</button>
+            <button type="button" id="reset" disabled>Reset</button>
+            <output id="camera-time" for="seek" aria-label="Elapsed camera time" aria-live="off">0.0 / 16 s</output>
+          </div>
+          <label class="seek" for="seek">Camera time
+            <input id="seek" type="range" min="0" max="0" step="0.1" value="0" disabled />
+          </label>
+          <p id="status" role="status">Loading the 3D scene…</p>
+          <p class="hint">Camera time is independent of any data animation. Manual scene navigation pauses the flight.</p>
+        </section>
+        <figure>
+          <figcaption>Camera route · north up</figcaption>
+          <svg id="route" viewBox="0 0 296 144" role="img" aria-labelledby="route-title">
+            <title id="route-title">Seven numbered waypoints and the current flight position, looking down on the route</title>
+            <polyline />
+          </svg>
+        </figure>
+      </div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
