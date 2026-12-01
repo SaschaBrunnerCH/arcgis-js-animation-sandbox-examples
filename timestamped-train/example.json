@@ -1,0 +1,33 @@
+{
+  "id": "timestamped-train",
+  "title": "Timestamped train",
+  "summary": "Interpolate positions between irregularly spaced observations on a playback clock.",
+  "location": "Enge to Wollishofen, Zurich",
+  "view": "2d",
+  "technique": "interpolation",
+  "useCase": "replay-observations",
+  "dataType": "timestamped-positions",
+  "understand": {
+    "why": "Observations arrive at irregular times. The example finds the two observations around the playback time and interpolates inside that real time gap, so the train speeds up and slows down as the data says.",
+    "data": "Ten timestamped positions on the rail line in Web Mercator. The rail line is traced from OpenStreetMap; the timestamps are synthetic.",
+    "time": "A playback clock at 24 times recorded time. The fraction is (t − before) / (after − before).",
+    "change": "PLAYBACK_RATE in src/main.ts, or the rows in src/observations.json."
+  },
+  "notices": [
+    {
+      "kind": "info",
+      "title": "Straight lines between records",
+      "message": "Interpolation draws a straight line between two observations. It is a teaching approximation, not routing along the rails."
+    }
+  ],
+  "excerpt": "src/timeline.ts",
+  "files": [
+    "src/main.ts",
+    "src/style.css",
+    "src/observations.json",
+    "src/timeline.ts",
+    "test/timeline.test.ts",
+    "src/config.ts",
+    "src/rail.json"
+  ]
+}

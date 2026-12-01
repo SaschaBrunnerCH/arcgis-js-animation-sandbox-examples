@@ -1,0 +1,24 @@
+{
+  "id": "native-arrows",
+  "title": "Native CIM arrows",
+  "summary": "Show flow direction with repeating CIM markers that the 2D map animates for you.",
+  "location": "Bahnhofstrasse, Zurich",
+  "view": "2d",
+  "technique": "native-cim",
+  "useCase": "show-direction",
+  "dataType": "route-geometry",
+  "understand": {
+    "why": "The 2D map places and moves the markers for you. A CIM line symbol repeats an arrow along the route and animates it, so there is no render loop to write. Use it when the motion only needs to show direction, not real speed.",
+    "data": "One route as line geometry in Web Mercator, traced from OpenStreetMap.",
+    "time": "A visual loop in screen points per second. It is not a replay of timestamped observations.",
+    "change": "ARROW_SPEED_PT_PER_SECOND and ARROW_SPACING_PT in src/main.ts, or the vertex order in src/route.json to reverse the direction."
+  },
+  "notices": [],
+  "excerpt": "src/main.ts",
+  "files": [
+    "src/main.ts",
+    "src/style.css",
+    "src/route.json",
+    "src/config.ts"
+  ]
+}

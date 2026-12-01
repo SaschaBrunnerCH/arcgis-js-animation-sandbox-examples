@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="example-digest" content="standalone" />
+    <title>Native CIM arrows</title>
+    <link rel="icon" href="data:;base64,=" />
+  </head>
+  <body class="calcite-mode-light">
+    <main>
+      <header>
+        <h1>Native CIM arrows</h1>
+        <p>Arrows show the flow direction along Bahnhofstrasse in Zurich.</p>
+      </header>
+      <arcgis-map id="view" aria-label="Map of Bahnhofstrasse in Zurich with direction arrows">
+        <arcgis-zoom slot="top-left"></arcgis-zoom>
+        <arcgis-home slot="top-left"></arcgis-home>
+        <calcite-button id="playback" slot="bottom-left" kind="brand" icon-start="play" disabled>Play</calcite-button>
+      </arcgis-map>
+      <p id="status" role="status">Loading map…</p>
+      <p class="credit">Route traced from <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> (ODbL).</p>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,36 @@
+{
+  "id": "rendernode-arrows",
+  "title": "RenderNode arrows",
+  "summary": "Use WebGL2 instancing to move arrows along a route inside a local ArcGIS scene.",
+  "location": "Limmatquai, Zurich",
+  "view": "3d",
+  "technique": "rendernode",
+  "useCase": "show-direction",
+  "dataType": "route-geometry",
+  "understand": {
+    "why": "A RenderNode draws inside the SceneView's own render graph. Instancing lets one draw call place all 13 arrows, and the vertex shader moves each one along the route. Use it when standard symbols cannot give you the motion or density you need.",
+    "data": "One route as line geometry in a local scene, in Web Mercator, 6 m above the ground, traced from OpenStreetMap.",
+    "time": "A visual loop at 120 Web Mercator units per second. It is not a replay of timestamped observations.",
+    "change": "SPEED_METERS_PER_SECOND, ARROW_LENGTH_METERS and ARROW_COUNT in src/route-arrows.ts."
+  },
+  "notices": [
+    {
+      "kind": "warning",
+      "title": "Experimental API",
+      "message": "RenderNode may change between SDK releases. This overlay does not hide arrows behind buildings. Pin the SDK version you test with."
+    },
+    {
+      "kind": "info",
+      "title": "Local origin",
+      "message": "Real coordinates are about 6,000,000 m. The example uploads offsets from the first vertex and folds that origin into the view matrix in double precision, so the arrows do not jitter."
+    }
+  ],
+  "excerpt": "src/route-arrows.ts",
+  "files": [
+    "src/main.ts",
+    "src/route-arrows.ts",
+    "src/style.css",
+    "src/route.json",
+    "src/config.ts"
+  ]
+}

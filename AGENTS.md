@@ -1,0 +1,29 @@
+# Working on the animation examples
+
+Each example is a standalone Vite project. Use Node.js 24.11 or newer and
+pnpm 12.23.0. Enable Corepack, then run these commands inside the example
+directory, not at the repository root:
+
+```sh
+corepack enable
+pnpm install --frozen-lockfile
+pnpm check
+pnpm build
+```
+
+Run `pnpm test` when the example provides it. If your bundled Corepack does
+not support pnpm 12, use `npx --yes pnpm@12.23.0` in place of `pnpm`.
+
+- Keep the exact ArcGIS Maps SDK for JavaScript 5.2.x version pinned in
+  `package.json` and `pnpm-lock.yaml`.
+- Keep the data attribution in the example README. Route and rail geometry
+  traced from OpenStreetMap remains under ODbL.
+- Never add API keys or set a global `esriConfig.apiKey`.
+
+`example.json` contains the directory `id`, title, summary, location, and the
+`view`, `technique`, `useCase`, and `dataType` facets. `understand` explains
+the approach, data, time, and what to change. `notices` lists cautions and
+context. `files` lists the example's source and test files, and `excerpt` names
+the listed TypeScript file that contains the excerpt markers. See
+[example.schema.json](example.schema.json) for the exact structure. Catalog
+posters, videos, and Learn topic links are not example metadata.

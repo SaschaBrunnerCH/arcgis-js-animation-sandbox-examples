@@ -1,0 +1,14 @@
+:root {
+  color-scheme: light;
+  font-family: "Avenir Next", Avenir, "Helvetica Neue", sans-serif;
+  background: #f7f7f7;
+  color: #141414;
+}
+body { margin: 0; }
+main { display: grid; gap: .75rem; max-width: 62rem; margin: auto; padding: 1rem; }
+h1 { margin: 0; font-size: 1.375rem; font-weight: 600; letter-spacing: -.01em; }
+header p, #status { margin: .25rem 0 0; color: #4a4a4a; }
+#view { display: block; width: 100%; height: clamp(16rem, 62vh, 35rem); border-radius: 4px; overflow: hidden; }
+.credit { margin: 0; font-size: .75rem; color: #6b6b6b; }
+.credit a { color: #00619b; }
+:focus-visible { outline: 2px solid #007ac2; outline-offset: 2px; }

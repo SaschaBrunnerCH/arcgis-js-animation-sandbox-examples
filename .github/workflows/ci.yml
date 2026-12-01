@@ -1,0 +1,37 @@
+name: Check standalone examples
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  examples:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: |
+          npm install --global corepack@0.36.0
+          corepack enable
+      - name: Install, check, test and build each example
+        run: |
+          for project in */package.json; do
+            (
+              directory="${project%/package.json}"
+              if [ ! -f "$directory/example.json" ]; then
+                echo "Missing metadata: $directory/example.json" >&2
+                exit 1
+              fi
+              cd "$directory"
+              pnpm install --frozen-lockfile
+              pnpm check
+              pnpm run --if-present test
+              pnpm build
+            )
+          done

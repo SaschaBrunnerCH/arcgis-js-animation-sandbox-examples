@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "location": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "view": {
+      "type": "string",
+      "enum": [
+        "2d",
+        "3d"
+      ]
+    },
+    "technique": {
+      "type": "string",
+      "enum": [
+        "native-cim",
+        "rendernode",
+        "interpolation"
+      ]
+    },
+    "useCase": {
+      "type": "string",
+      "enum": [
+        "show-direction",
+        "replay-observations"
+      ]
+    },
+    "dataType": {
+      "type": "string",
+      "enum": [
+        "route-geometry",
+        "timestamped-positions"
+      ]
+    },
+    "understand": {
+      "type": "object",
+      "properties": {
+        "why": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "data": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "time": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "change": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "why",
+        "data",
+        "time",
+        "change"
+      ],
+      "additionalProperties": false
+    },
+    "notices": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "warning",
+              "info"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "excerpt": {
+      "type": "string",
+      "format": "ends_with",
+      "allOf": [
+        {
+          "pattern": "^(?:src|test)\\/(?:[\\w-]+\\/)*[\\w.-]+\\.(?:ts|css|json)$"
+        },
+        {
+          "pattern": ".*\\.ts$"
+        }
+      ]
+    },
+    "files": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(?:src|test)\\/(?:[\\w-]+\\/)*[\\w.-]+\\.(?:ts|css|json)$"
+      },
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "summary",
+    "location",
+    "view",
+    "technique",
+    "useCase",
+    "dataType",
+    "understand",
+    "notices",
+    "excerpt",
+    "files"
+  ],
+  "additionalProperties": false
+}
