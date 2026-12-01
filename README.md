@@ -8,6 +8,8 @@ for JavaScript. Each project has its own dependencies, lockfile, and README.
 | [Native CIM arrows](native-arrows/) | Show flow direction with repeating CIM markers that the 2D map animates for you. |
 | [RenderNode arrows](rendernode-arrows/) | Use WebGL2 instancing to move arrows along a route inside a local ArcGIS scene. |
 | [Timestamped train](timestamped-train/) | Interpolate positions between irregularly spaced observations on a playback clock. |
+| [Raster Frame Replay](chaiseren-avalanche/) | Animate a terrain-draped raster by swapping saved grid frames. |
+| [3D Mesh Frame Replay](chaiseren-avalanche-mesh/) | Animate a terrain-following mesh by swapping geometry built from the same grid frames. |
 
 ## Run locally
 
@@ -45,5 +47,6 @@ for live demos, videos, and Learn articles.
 Example code is [MIT licensed](LICENSE). Route and rail geometry traced from
 OpenStreetMap is © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
 and made available under the [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/).
-Keep that attribution when reusing the data. ArcGIS SDK and other dependencies
-are subject to their own licenses.
+Keep that attribution when reusing the data. See the avalanche example READMEs
+for their separate data and service attribution. ArcGIS SDK and other
+dependencies are subject to their own licenses.

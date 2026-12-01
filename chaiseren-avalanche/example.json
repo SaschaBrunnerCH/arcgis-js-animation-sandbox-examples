@@ -1,0 +1,42 @@
+{
+  "id": "chaiseren-avalanche",
+  "title": "Raster Frame Replay",
+  "summary": "Replay timestamped grids as a raster draped over 3D terrain. The demo uses the Chaiseren avalanche simulation.",
+  "location": "Chaiseren, Davos, Switzerland",
+  "view": "3d",
+  "technique": "raster-frames",
+  "useCase": "replay-simulation",
+  "dataType": "scalar-grid",
+  "motion": "Two blue patches start high on the slope. With each saved frame, the colored footprint changes shape and spreads downhill toward the valley floor. The optional historical outline stays fixed.",
+  "avoidWhen": "Choose a mesh when changes in height need to be visible. Use denser source frames when stepping between saved times is too abrupt.",
+  "understand": {
+    "why": "Replay a changing field over terrain without running the solver or extruding slope-normal thickness as height.",
+    "data": "All 48 saved AvaFrame thickness grids share a 5 m LV95 affine transform. Model release areas and the observed dense-flow outline are separate reference layers.",
+    "time": "An elapsed model clock holds each saved state until the next timestamp. Speed is adjustable, looping is optional, and scrubbing selects an exact saved state.",
+    "change": "Adjust playback speed or the thickness ramp, or swap in new frames that share a single georeferenced grid."
+  },
+  "notices": [
+    {
+      "kind": "warning",
+      "title": "Simulation, not a forecast",
+      "message": "The replay covers the full model run, not the full historical event. The observed outline is a static reference."
+    },
+    {
+      "kind": "info",
+      "title": "Swiss LV95 basemap and terrain",
+      "message": "The public ArcGIS Online layers need an internet connection. The replay data are bundled and require no sign-in."
+    }
+  ],
+  "excerpt": "src/overlay.ts",
+  "files": [
+    "src/config.ts",
+    "src/main.ts",
+    "src/observed-dense-outline.json",
+    "src/overlay.ts",
+    "src/release.json",
+    "src/replay.ts",
+    "src/style.css",
+    "src/thickness.json",
+    "test/replay.test.ts"
+  ]
+}

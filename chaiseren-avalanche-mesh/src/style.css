@@ -1,0 +1,84 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  color: #17283a;
+  background: #f5f8fc;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+main {
+  max-width: 90rem;
+  margin: auto;
+  padding: clamp(0.75rem, 3vw, 2rem);
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 4vw, 2.4rem);
+  line-height: 1.15;
+}
+
+p { margin: 0.45rem 0 0; }
+
+arcgis-scene {
+  display: block;
+  height: clamp(18rem, 62vh, 46rem);
+  margin-top: 1rem;
+  border: 1px solid #aebaca;
+}
+
+.replay {
+  padding: 0.8rem;
+  background: white;
+  border: 1px solid #aebaca;
+  border-top: 0;
+}
+
+.controls, .legend, .legend > * {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+button, select {
+  border: 1px solid #245779;
+  border-radius: 0.25rem;
+  background: white;
+  color: #17466a;
+  font: inherit;
+  padding: 0.3rem 0.65rem;
+}
+
+#play {
+  background: #133f65;
+  color: white;
+  min-width: 4.7rem;
+}
+
+button:disabled, input:disabled, select:disabled { opacity: 0.55; }
+
+:focus-visible { outline: 2px solid #854700; outline-offset: 3px; }
+
+.pace {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.seek {
+  flex: 1 1 16rem;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.seek input { min-width: 4rem; flex: 1; }
+#model-time { min-width: 5.2rem; font-variant-numeric: tabular-nums; }
+.legend { margin-top: 0.5rem; gap: 0.35rem 1rem; }
+.legend span span, .legend label span { width: 2rem; }
+.ramp { height: 0.7rem; background: linear-gradient(90deg, #39b0e7, #072295); }
+.release { border-top: 3px solid #8c3409; }
+.observed { border-top: 3px dashed #852888; }
+.notice, .credit { font-size: 0.9rem; }

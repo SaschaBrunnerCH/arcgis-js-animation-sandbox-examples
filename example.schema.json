@@ -33,21 +33,25 @@
       "enum": [
         "native-cim",
         "rendernode",
-        "interpolation"
+        "interpolation",
+        "raster-frames",
+        "mesh-frames"
       ]
     },
     "useCase": {
       "type": "string",
       "enum": [
         "show-direction",
-        "replay-observations"
+        "replay-observations",
+        "replay-simulation"
       ]
     },
     "dataType": {
       "type": "string",
       "enum": [
         "route-geometry",
-        "timestamped-positions"
+        "timestamped-positions",
+        "scalar-grid"
       ]
     },
     "motion": {
