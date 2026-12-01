@@ -7,6 +7,8 @@
   "technique": "native-cim",
   "useCase": "show-direction",
   "dataType": "route-geometry",
+  "motion": "Blue arrowheads flow north along Bahnhofstrasse in Zurich on a light 2D map. They are evenly spaced, move at a steady pace and keep repeating along the whole street.",
+  "avoidWhen": "Avoid it when the speed has to mean something in the real world or when you replay recorded positions: the arrows move in screen points, not meters or real time. Use RenderNode arrows or Timestamped train instead.",
   "understand": {
     "why": "The 2D map places and moves the markers for you. A CIM line symbol repeats an arrow along the route and animates it, so there is no render loop to write. Use it when the motion only needs to show direction, not real speed.",
     "data": "One route as line geometry in Web Mercator, traced from OpenStreetMap.",

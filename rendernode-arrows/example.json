@@ -7,6 +7,8 @@
   "technique": "rendernode",
   "useCase": "show-direction",
   "dataType": "route-geometry",
+  "motion": "Thirteen small blue arrows glide in a line along Limmatquai beside the river in a tilted 3D view of Zurich. They keep an even spacing and a steady pace, turn with the street, and each one reappears at the start after reaching the end.",
+  "avoidWhen": "Avoid it when a 2D map or a standard symbol is enough, or when you cannot pin the SDK version: RenderNode is experimental and its arrows draw over buildings. For direction alone, Native CIM arrows are simpler.",
   "understand": {
     "why": "A RenderNode draws inside the SceneView's own render graph. Instancing lets one draw call place all 13 arrows, and the vertex shader moves each one along the route. Use it when standard symbols cannot give you the motion or density you need.",
     "data": "One route as line geometry in a local scene, in Web Mercator, 6 m above the ground, traced from OpenStreetMap.",

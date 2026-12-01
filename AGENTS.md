@@ -23,7 +23,10 @@ not support pnpm 12, use `npx --yes pnpm@12.23.0` in place of `pnpm`.
 `example.json` contains the directory `id`, title, summary, location, and the
 `view`, `technique`, `useCase`, and `dataType` facets. `understand` explains
 the approach, data, time, and what to change. `notices` lists cautions and
-context. `files` lists the example's source and test files, and `excerpt` names
+context. `motion` (optional) says in words what you see moving, for readers
+who cannot watch the animation, and `avoidWhen` (optional) says when to choose
+a different example or technique. Keep both true to the running example when
+you change it. `files` lists the example's source and test files, and `excerpt` names
 the listed TypeScript file that contains the excerpt markers. See
 [example.schema.json](example.schema.json) for the exact structure. Catalog
 posters, videos, and Learn topic links are not example metadata.

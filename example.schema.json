@@ -50,6 +50,16 @@
         "timestamped-positions"
       ]
     },
+    "motion": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "avoidWhen": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
     "understand": {
       "type": "object",
       "properties": {
