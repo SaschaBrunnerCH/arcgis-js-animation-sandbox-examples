@@ -1,0 +1,43 @@
+{
+  "id": "chaiseren-avalanche-mesh",
+  "title": "3D Mesh Frame Replay",
+  "summary": "Replay timestamped grids as changing 3D geometry, with solid and surface modes. The demo uses the Chaiseren avalanche simulation.",
+  "location": "Chaiseren, Davos, Switzerland",
+  "view": "3d",
+  "technique": "mesh-frames",
+  "useCase": "replay-simulation",
+  "dataType": "scalar-grid",
+  "motion": "Raised blue patches change shape and height as the avalanche moves down the slope. Solid mode shows side walls along the patches; Surface mode shows just their tops.",
+  "avoidWhen": "Use a raster drape when only the footprint matters. Choose volumetric data when you need the actual snow volume or the shape of the powder cloud.",
+  "understand": {
+    "why": "Give a changing field visible relief by turning a terrain-following mesh surface into a closed display solid.",
+    "data": "All 48 saved thickness grids share the same 5 m LV95 affine transform as the raster replay.",
+    "time": "An elapsed model clock holds the mesh until the next saved timestamp. Speed is adjustable, looping is optional, and scrubbing selects an exact saved state.",
+    "change": "Switch between Solid and Surface modes and adjust Mesh relief; neither setting changes the saved model values."
+  },
+  "notices": [
+    {
+      "kind": "warning",
+      "title": "Illustrative relief, not a physical surface",
+      "message": "Both shapes use the same slope-normal thickness and adjustable relief. The solid is illustrative geometry, not a measured volume or powder cloud."
+    },
+    {
+      "kind": "info",
+      "title": "Swiss LV95 basemap and terrain",
+      "message": "The scene and mesh need the public ArcGIS Online elevation cache. The simulation snapshots are bundled."
+    }
+  ],
+  "excerpt": "src/overlay.ts",
+  "files": [
+    "src/config.ts",
+    "src/main.ts",
+    "src/observed-dense-outline.json",
+    "src/overlay.ts",
+    "src/release.json",
+    "src/replay.ts",
+    "src/style.css",
+    "src/surface.ts",
+    "src/thickness.json",
+    "test/surface.test.ts"
+  ]
+}

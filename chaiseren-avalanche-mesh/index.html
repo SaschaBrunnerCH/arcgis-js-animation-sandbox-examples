@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="example-digest" content="standalone" />
+    <title>3D Mesh Frame Replay</title>
+    <link rel="icon" href="data:;base64,=" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>3D Mesh Frame Replay</h1>
+        <p>Replay saved grid frames as changing 3D geometry, displayed as a solid or a surface. Demo data: the Chaiseren avalanche simulation near Davos, Switzerland.</p>
+        <p id="run-summary"></p>
+      </header>
+      <arcgis-scene id="view" viewing-mode="local" aria-label="Local 3D scene of the Chaiseren avalanche path"></arcgis-scene>
+      <section class="replay" aria-label="Avalanche playback">
+        <div class="controls">
+          <button type="button" id="play" disabled>Play</button>
+          <button type="button" id="reset" disabled>Reset</button>
+          <button type="button" id="home" disabled>Reset view</button>
+          <label class="pace" for="speed">Speed
+            <select id="speed" disabled>
+              <option value="2">2×</option>
+              <option value="4" selected>4×</option>
+              <option value="8">8×</option>
+              <option value="16">16×</option>
+              <option value="32">32×</option>
+            </select>
+          </label>
+          <label class="pace"><input id="loop" type="checkbox" disabled /> Loop replay</label>
+          <label class="pace" for="mesh-shape">Mesh shape
+            <select id="mesh-shape" aria-describedby="relief-note" disabled>
+              <option value="solid" selected>Solid</option>
+              <option value="surface">Surface</option>
+            </select>
+          </label>
+          <label class="pace" for="relief">Mesh relief
+            <select id="relief" aria-describedby="relief-note" disabled>
+              <option value="1">1×</option>
+              <option value="4">4×</option>
+              <option value="8" selected>8×</option>
+              <option value="16">16×</option>
+              <option value="32">32×</option>
+            </select>
+          </label>
+          <label class="seek" for="seek">Saved model time
+            <input id="seek" type="range" min="0" max="0" value="0" step="1" disabled />
+          </label>
+          <output id="model-time" for="seek">0.00 s</output>
+        </div>
+        <p id="status" role="status">Loading Swiss terrain and basemap…</p>
+        <div class="legend">
+          <span><span class="ramp" aria-hidden="true"></span> Modeled thickness: 0.1–3.2 m</span>
+          <span><span class="release" aria-hidden="true"></span> Model release areas</span>
+          <label><input id="observed" type="checkbox" disabled /> <span class="observed" aria-hidden="true"></span> Observed dense-flow outline</label>
+        </div>
+        <p>Modeled thickness at upper-track control cell: <strong id="sample">—</strong></p>
+      </section>
+      <p class="notice" id="relief-note"><strong>Research simulation, not a forecast.</strong> Solid mode closes the mesh with walls and a base. Both modes use the same modeled thickness; relief only changes display height. Neither mode measures snow volume or shows a powder cloud.</p>
+      <p class="credit">Model: AvaFrame. Source geometry: <a href="https://doi.org/10.5281/zenodo.23955799">AvaFrameData</a> and <a href="https://doi.org/10.5281/zenodo.15796703">Glaus et al.</a> Terrain and basemap: Esri Switzerland, © swisstopo.</p>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
