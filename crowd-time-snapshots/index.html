@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="example-digest" content="standalone" />
+    <title>Crowd Time Snapshots</title>
+    <link rel="icon" href="data:;base64,=" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="eyebrow">02 / Native SceneView</p>
+        <h1>Crowd Time Snapshots</h1>
+        <p>Explore a park afternoon one observation at a time. The Time Bar shows the visitors at the selected instant.</p>
+      </header>
+      <arcgis-scene id="view" aria-label="Park Lepelenburg in Utrecht showing one recorded crowd snapshot"></arcgis-scene>
+      <section class="panel" aria-label="Snapshot controls">
+        <arcgis-time-bar disabled show-next show-previous show-time-extent format="date-time" time-zone="UTC">
+          <arcgis-time-bar-slider slot="time-extent" show-ticks popover-display="always"></arcgis-time-bar-slider>
+        </arcgis-time-bar>
+        <div class="controls people-controls">
+          <label for="people">People</label>
+          <input id="people" type="range" min="1" max="100" value="18" disabled />
+          <output id="people-count" for="people" aria-live="off">18</output>
+        </div>
+        <p id="status" role="status">Loading 3D scene…</p>
+      </section>
+      <p class="note">Park Lepelenburg, Utrecht · The outline marks the replay area. The visitors and their observations are fictional.</p>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

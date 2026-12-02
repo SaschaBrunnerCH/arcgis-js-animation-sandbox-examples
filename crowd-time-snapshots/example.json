@@ -1,0 +1,21 @@
+{
+  "id": "crowd-time-snapshots",
+  "title": "Crowd Time Snapshots",
+  "summary": "Use the ArcGIS Time Bar and a time-aware FeatureLayer to show one recorded crowd state at a time.",
+  "location": "Park Lepelenburg, Utrecht, Netherlands",
+  "view": "3d",
+  "technique": "time-filtering",
+  "useCase": "replay-observations",
+  "dataType": "timestamped-positions",
+  "motion": "Static figures jump to their next recorded position when the Time Bar selects a new instant. No figure moves between stops.",
+  "avoidWhen": "Use Smooth Crowd Replay if you want to show estimated motion between recorded observations.",
+  "understand": {
+    "why": "Time Bar synchronizes its selected instant with SceneView, which filters an in-memory time-aware FeatureLayer.",
+    "data": "The same fictional park visitors as Smooth Crowd Replay, represented by one feature per person and timestamp.",
+    "time": "Each stop is an exact observation instant. The app does not generate intermediate positions.",
+    "change": "Step with the Time Bar and adjust People from 1 to 100 without changing the selected stop."
+  },
+  "notices": [{ "kind": "info", "title": "Synthetic data", "message": "The park is real, but the observations are fictional. No people were tracked." }],
+  "excerpt": "src/main.ts",
+  "files": ["src/main.ts", "src/plaza.ts", "src/person.ts", "src/people.ts", "src/snapshots.ts", "src/tracks.ts", "src/extra-routes.ts", "src/style.css", "src/teal.gltf", "src/ochre.gltf", "src/violet.gltf", "test/snapshots.test.ts"]
+}

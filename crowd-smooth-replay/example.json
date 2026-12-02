@@ -1,0 +1,21 @@
+{
+  "id": "crowd-smooth-replay",
+  "title": "Smooth Crowd Replay",
+  "summary": "Move static 3D figures between timestamped positions and face them along their paths.",
+  "location": "Park Lepelenburg, Utrecht, Netherlands",
+  "view": "3d",
+  "technique": "interpolation",
+  "useCase": "replay-observations",
+  "dataType": "timestamped-positions",
+  "motion": "Static figures pass each other on a park path, stroll in pairs, or stop to chat. Their arms and legs stay in the same pose.",
+  "avoidWhen": "Use Crowd Time Snapshots if you need to show only recorded values, or Walking Crowd Replay if the stride itself matters.",
+  "understand": {
+    "why": "Update native PointSymbol3D graphics. The SDK draws each static glTF figure while the app controls movement and heading.",
+    "data": "Up to 100 fictional park visitors sampled every two seconds at Park Lepelenburg. A light polygon marks their replay area on the Utrecht integrated mesh.",
+    "time": "One 24-second replay clock interpolates position and distance linearly. Each moving figure faces along its current segment.",
+    "change": "Scrub the timeline and adjust People from 1 to 100 without changing the replay time. Edit the routes in src/tracks.ts or src/extra-routes.ts."
+  },
+  "notices": [{ "kind": "info", "title": "Synthetic data", "message": "Interpolated positions are estimates between authored samples, not observations or a crowd simulation." }],
+  "excerpt": "src/tracks.ts",
+  "files": ["src/main.ts", "src/plaza.ts", "src/person.ts", "src/people.ts", "src/replay.ts", "src/tracks.ts", "src/extra-routes.ts", "src/style.css", "src/teal.gltf", "src/ochre.gltf", "src/violet.gltf", "test/tracks.test.ts"]
+}
