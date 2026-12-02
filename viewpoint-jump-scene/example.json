@@ -1,0 +1,21 @@
+{
+  "id": "viewpoint-jump-scene",
+  "title": "3D Viewpoint Jump",
+  "summary": "Use a held frame to cover the loading gap between cameras in a 3D Utrecht integrated mesh.",
+  "location": "Utrecht, Netherlands",
+  "view": "3d",
+  "technique": "screen-space-transition",
+  "useCase": "transition-viewpoints",
+  "dataType": "viewpoints",
+  "motion": "A wide shot of Utrecht remains visible until the camera near the Dom Tower or Park Lepelenburg is ready to be revealed.",
+  "avoidWhen": "Use a guided camera path to teach the route, or a RenderNode if the effect really needs scene depth.",
+  "understand": {
+    "why": "SceneView supplies two complete frames; the compositor doesn't need access to the 3D render pipeline.",
+    "data": "Three preset scenes in the public Utrecht integrated mesh, with the original Park Lepelenburg camera from the crowd examples.",
+    "time": "The old frame holds while the new scene updates. A timeout ends the hold without animating an incomplete screenshot.",
+    "change": "Try each destination with the same effect, then adjust the camera parameters in src/bookmarks.ts and src/views.ts."
+  },
+  "notices": [{ "kind": "info", "title": "Mesh loading", "message": "The scene uses a live public 3D tiles service; initial loads and quality depend on the connection." }],
+  "excerpt": "src/jump.ts",
+  "files": ["src/main.ts", "src/configuration.ts", "src/demo-config.ts", "src/bookmarks.ts", "src/views.ts", "src/jump.ts", "src/effect-player.ts", "src/presets.ts", "src/style.css"]
+}

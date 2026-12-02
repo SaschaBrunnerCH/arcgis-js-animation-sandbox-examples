@@ -25,7 +25,8 @@
       "type": "string",
       "enum": [
         "2d",
-        "3d"
+        "3d",
+        "2d-3d"
       ]
     },
     "technique": {
@@ -36,7 +37,8 @@
         "interpolation",
         "raster-frames",
         "mesh-frames",
-        "time-filtering"
+        "time-filtering",
+        "screen-space-transition"
       ]
     },
     "useCase": {
@@ -46,7 +48,8 @@
         "replay-observations",
         "replay-simulation",
         "guide-camera",
-        "emit-particles"
+        "emit-particles",
+        "transition-viewpoints"
       ]
     },
     "dataType": {
@@ -55,7 +58,8 @@
         "route-geometry",
         "timestamped-positions",
         "scalar-grid",
-        "point-source"
+        "point-source",
+        "viewpoints"
       ]
     },
     "motion": {

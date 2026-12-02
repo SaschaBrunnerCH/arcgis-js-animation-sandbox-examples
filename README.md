@@ -16,6 +16,10 @@ for JavaScript. Each project has its own dependencies, lockfile, and README.
 | [Smooth Crowd Replay](crowd-smooth-replay/) | Move static figures along interpolated paths at Park Lepelenburg in Utrecht. |
 | [Crowd Time Snapshots](crowd-time-snapshots/) | Step through exact synthetic observations with the ArcGIS Time Bar. |
 | [Walking Crowd Replay](crowd-walking-replay/) | Animate articulated figures with distance-based steps using RenderNode. |
+| [2D Viewpoint Jump](viewpoint-jump-map/) | Compare hard cuts, fades and tile reveals across Utrecht map bookmarks. |
+| [3D Viewpoint Jump](viewpoint-jump-scene/) | Hold the old Utrecht mesh frame while a destination camera settles. |
+| [2D to 3D Viewpoint Handoff](viewpoint-handoff/) | Keep the Dom Tower in frame while switching from a map to a scene. |
+| [Map Transition Lab](map-transition-lab/) | Compare sixteen VFX-JS presets on the same jump in 2D and 3D. |
 
 ## Run locally
 

@@ -1,0 +1,21 @@
+{
+  "id": "viewpoint-jump-map",
+  "title": "2D Viewpoint Jump",
+  "summary": "Compare cut, crossfade, and square tile sweep between three map bookmarks in Utrecht.",
+  "location": "Utrecht, Netherlands",
+  "view": "2d",
+  "technique": "screen-space-transition",
+  "useCase": "transition-viewpoints",
+  "dataType": "viewpoints",
+  "motion": "The original map holds still while the destination loads, then the new map cuts in, fades in, or appears tile by tile.",
+  "avoidWhen": "Use a continuous camera animation when the geography between the two bookmarks is part of the story.",
+  "understand": {
+    "why": "Capturing before and after a camera cut makes the transition independent of the MapView renderer.",
+    "data": "Three authored map bookmarks: Utrecht overview, Domplein, and Park Lepelenburg.",
+    "time": "Hold until the destination becomes stationary and stops updating, then play the chosen effect.",
+    "change": "Compare the three effects, or change the center and scale in src/bookmarks.ts."
+  },
+  "notices": [{ "kind": "info", "title": "Screen-space effect", "message": "The transition blends captured map images; it does not interpolate map coordinates." }],
+  "excerpt": "src/jump.ts",
+  "files": ["src/main.ts", "src/configuration.ts", "src/demo-config.ts", "src/bookmarks.ts", "src/views.ts", "src/jump.ts", "src/effect-player.ts", "src/presets.ts", "src/style.css", "test/jump.test.ts"]
+}

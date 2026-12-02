@@ -1,0 +1,64 @@
+:root {
+  color-scheme: light;
+  font: 16px/1.5 system-ui, sans-serif;
+  color: #172f36;
+  background: #f0f3ee;
+  accent-color: #08747a;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+main { max-width: 76rem; margin-inline: auto; padding: 1.25rem clamp(1rem, 3vw, 2.5rem); }
+header { margin-bottom: 1rem; }
+h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.4rem); line-height: 1.18; }
+#description { margin: .4rem 0 0; }
+#eyebrow, #view-mode { color: #30605c; letter-spacing: .09em; text-transform: uppercase; }
+#eyebrow { margin: 0 0 .45rem; font-size: .79rem; }
+
+#view { position: relative; height: clamp(20rem, 61vh, 42rem); overflow: hidden; background: #e6ede7; }
+.view-host, arcgis-map, arcgis-scene, #frames { position: absolute; inset: 0; width: 100%; height: 100%; }
+.view-host { pointer-events: none; opacity: 0; }
+#view[data-live="2d"] [id="2d"], #view[data-live="3d"] [id="3d"] { opacity: 1; z-index: 1; }
+#frames { z-index: 4; pointer-events: none; overflow: hidden; }
+#frames img { display: block; width: 100%; height: 100%; object-fit: cover; }
+#frames img + img { position: absolute; inset: 0; }
+#landmark {
+  position: absolute; z-index: 6; top: 50%; left: 50%; translate: -50% -50%; pointer-events: none;
+  width: 1.15rem; height: 1.15rem; border: 2px solid #fff; border-radius: 50%;
+  box-shadow: 0 0 0 1px #172f36, inset 0 0 0 1px #172f36;
+}
+.caption, #view-wait {
+  position: absolute; z-index: 6; left: .7rem; pointer-events: none;
+  padding: .35rem .65rem; background: #fff; border: 1px solid #b9ccc6;
+}
+.caption { top: .7rem; display: grid; }
+#view-wait { bottom: 1.5rem; display: flex; align-items: center; gap: .5rem; }
+#view-wait::before {
+  content: ""; width: .9rem; height: .9rem;
+  border: 2px solid #b9ccc6; border-top-color: #08747a; border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #view-wait::before { animation: spin .85s linear infinite; }
+}
+@keyframes spin { to { rotate: 1turn; } }
+#view-mode { font-size: .65rem; }
+.credits { color: #435d5b; font-size: .75rem; margin: .35rem 0 .65rem; }
+.credits a { color: #075e61; }
+fieldset { margin: 0; padding: .55rem 1rem 1rem; background: #fff; border: 1px solid #b9ccc6; }
+legend { padding-inline: .35rem; }
+.settings-row, #actions { display: flex; flex-wrap: wrap; gap: .55rem .85rem; align-items: center; }
+#actions { margin-top: .65rem; }
+label { display: flex; gap: .35rem .55rem; align-items: center; flex-wrap: wrap; font-weight: 600; }
+output { font-variant-numeric: tabular-nums; }
+button, select { font: inherit; padding: .35rem .65rem; }
+button:not(:disabled), select:not(:disabled) { cursor: pointer; }
+button[aria-pressed="true"] { border-color: #08747a; }
+:focus-visible { outline: 2px solid #075e61; outline-offset: 3px; }
+#status { margin: .6rem 0 0; color: #3a5756; }
+#glitch-note { margin: .65rem 0 0; font-size: .88rem; color: #435d5b; }
+[data-phase="error"] { outline: 1px solid #a53800; }
+
+@media (max-width: 40rem) {
+  #view { height: min(94vw, 55vh); }
+}
