@@ -13,6 +13,9 @@ for JavaScript. Each project has its own dependencies, lockfile, and README.
 | [Guided 3D Camera Path](guided-camera-path/) | Guide a camera through a fly-in and orbit on a 3D globe at an even speed along a spline. |
 | [Volcanic Ash Plume](volcanic-ash-plume/) | Animate synthetic ash, bursts of glowing ejecta, and a lava trail. |
 | [Wildfire Smoke Plume](wildfire-smoke-plume/) | Animate flames, drifting smoke trails, and a smoke wall along a fictional fire line. |
+| [Smooth Crowd Replay](crowd-smooth-replay/) | Move static figures along interpolated paths at Park Lepelenburg in Utrecht. |
+| [Crowd Time Snapshots](crowd-time-snapshots/) | Step through exact synthetic observations with the ArcGIS Time Bar. |
+| [Walking Crowd Replay](crowd-walking-replay/) | Animate articulated figures with distance-based steps using RenderNode. |
 
 ## Run locally
 

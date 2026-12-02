@@ -1,0 +1,24 @@
+{
+  "id": "crowd-walking-replay",
+  "title": "Walking Crowd Replay",
+  "summary": "Use RenderNode to animate articulated 3D figures over the same timeline as a native trajectory replay.",
+  "location": "Park Lepelenburg, Utrecht, Netherlands",
+  "view": "3d",
+  "technique": "rendernode",
+  "useCase": "replay-observations",
+  "dataType": "timestamped-positions",
+  "motion": "Park visitors take steps and swing their arms while walking. Those who stop to chat shift subtly without taking steps.",
+  "avoidWhen": "Use native point symbols when position and heading are enough, or if you need an SDK-supported high-level rendering API.",
+  "understand": {
+    "why": "RenderNode draws instanced rigid body parts with scene depth. The app solves joint poses because the native 5.2 glTF loader does not play clips.",
+    "data": "The same fictional park visitors as Smooth Crowd Replay and an original segmented character rig. No external avatar assets are required.",
+    "time": "The replay clock places each person. Distance traveled selects the walk pose, and the same clock drives the idle pose.",
+    "change": "Adjust People from 1 to 100 or pause and orbit to inspect foot placement. Modify the stride in src/rig.ts."
+  },
+  "notices": [
+    { "kind": "info", "title": "Experimental RenderNode API", "message": "The app renders its own articulated models; this is not native glTF animation or a production crowd engine." },
+    { "kind": "info", "title": "Synthetic data", "message": "The park is real, but the trajectories are fictional. No people were tracked." }
+  ],
+  "excerpt": "src/rig.ts",
+  "files": ["src/main.ts", "src/plaza.ts", "src/people.ts", "src/replay.ts", "src/tracks.ts", "src/extra-routes.ts", "src/rig.ts", "src/crowd-node.ts", "src/export-standing-model.ts", "src/style.css", "test/rig.test.ts"]
+}

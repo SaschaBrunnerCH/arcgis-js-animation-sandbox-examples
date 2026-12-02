@@ -35,7 +35,8 @@
         "rendernode",
         "interpolation",
         "raster-frames",
-        "mesh-frames"
+        "mesh-frames",
+        "time-filtering"
       ]
     },
     "useCase": {
@@ -147,7 +148,7 @@
       "type": "array",
       "items": {
         "type": "string",
-        "pattern": "^(?:src|test)\\/(?:[\\w-]+\\/)*[\\w.-]+\\.(?:ts|css|json)$"
+        "pattern": "^(?:src|test)\\/(?:[\\w-]+\\/)*[\\w.-]+\\.(?:ts|css|json|gltf)$"
       },
       "uniqueItems": true
     }
