@@ -25,31 +25,46 @@ function harness() {
     request(tick) { frames.set(++nextId, tick); return nextId; },
     cancel(id) { frames.delete(id); },
   });
+  function advance(ms: number) {
+    now += ms;
+    for (const [id, frame] of [...frames]) {
+      frames.delete(id);
+      frame(now);
+    }
+  }
   return {
     motion,
     sample: () => samples.at(-1),
     pending: () => frames.size,
-    advance(ms: number) {
-      now += ms;
-      for (const [id, frame] of [...frames]) {
-        frames.delete(id);
-        frame(now);
-      }
+    advance,
+    stepThrough(ms: number) {
+      for (let elapsed = 0; elapsed < ms; elapsed += 25) advance(25);
     },
   };
 }
 
 test("reversing mid-flight keeps the rendered pose and finishes at exact rest", () => {
-  const { motion, sample, pending, advance } = harness();
+  const { motion, sample, pending, stepThrough } = harness();
   motion.animate(1, false);
-  advance(750);
+  stepThrough(750);
   deepEqual(sample(), [0.5, 1]);
   motion.animate(0, false);
   deepEqual(sample(), [0.5, 0]);
   equal(pending(), 1);
-  advance(750);
+  stepThrough(750);
   deepEqual(sample(), [0, null]);
   equal(pending(), 0);
+});
+
+test("resuming after a long frame does not skip the visible transition", () => {
+  const { motion, sample, advance, stepThrough } = harness();
+  motion.animate(1, false);
+  advance(4000);
+  const [progress, target] = sample()!;
+  equal(target, 1);
+  equal(progress > 0 && progress < 0.1, true);
+  stepThrough(1500);
+  deepEqual(sample(), [1, null]);
 });
 
 test("scrubbing interrupts the clock and reduced motion settles immediately", () => {

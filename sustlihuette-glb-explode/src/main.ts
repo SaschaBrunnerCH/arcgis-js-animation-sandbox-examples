@@ -42,7 +42,8 @@ const parts = [
 ] as const;
 const anchor = new Point({ longitude: 8.470733, latitude: 46.75169, z: 2255.86 });
 const layer = new GraphicsLayer({ id: "hut-parts", elevationInfo: { mode: "absolute-height" } });
-const symbol = new MeshSymbol3D({ symbolLayers: [new FillSymbol3DLayer({ castShadows: false })] });
+const defaultFov = 58;
+const minimumVerticalFov = 41;
 
 function fail(message: string, error: unknown) {
   console.error(message, error);
@@ -53,12 +54,6 @@ function fail(message: string, error: unknown) {
 
 async function setup() {
   document.body.dataset.state = "loading";
-  const gl = document.createElement("canvas").getContext("webgl2");
-  if (!gl) {
-    throw new Error("This scene needs WebGL2.");
-  }
-  gl.getExtension("WEBGL_lose_context")?.loseContext();
-
   scene.environment = new Environment({
     background: { type: "color", color: [234, 241, 246, 1] },
     starsEnabled: false,
@@ -69,18 +64,30 @@ async function setup() {
     position: new Point({ longitude: 8.471283, latitude: 46.75124, z: 2287 }),
     heading: 320,
     tilt: 69,
-    fov: 58,
+    fov: defaultFov,
   });
   scene.map = new ArcGISMap({ layers: [layer], ground: { opacity: 0, navigationConstraint: { type: "none" } } });
 
-  await scene.viewOnReady();
   const view = scene.view;
   const abort = new AbortController();
   const onFatal = (error: unknown) => {
     abort.abort();
     fail("The 3D renderer stopped.", error);
   };
-  watch(() => view.fatalError, (error) => { if (error) onFatal(error); }, { initial: true });
+  view.addHandles(watch(() => view.fatalError, (error) => { if (error) onFatal(error); }, { initial: true }));
+  try {
+    await view.when();
+  } catch (error) {
+    throw new Error("Could not start the 3D scene. Check that WebGL2 hardware acceleration is enabled.", { cause: error });
+  }
+  abort.signal.throwIfAborted();
+  view.addHandles(watch(() => view.size, ([width, height]) => {
+    if (width <= 0 || height <= 0) return;
+    // The camera uses a diagonal FOV; keep the exploded roof in frame on wide views.
+    const halfVertical = minimumVerticalFov * Math.PI / 360;
+    const diagonal = Math.atan(Math.tan(halfVertical) * Math.hypot(1, width / height)) * 360 / Math.PI;
+    scene.cameraFov = Math.min(170, Math.max(defaultFov, diagonal));
+  }, { initial: true }));
 
   const floors = await Promise.all(parts.map(async ([name, url]) => {
     try {
@@ -89,6 +96,8 @@ async function setup() {
       const transform = mesh.transform ?? new MeshTransform();
       if (!mesh.transform) mesh.transform = transform;
       const [x, y, z] = transform.translation;
+      // Separate symbols keep the mesh textures intact during transform updates.
+      const symbol = new MeshSymbol3D({ symbolLayers: [new FillSymbol3DLayer({ castShadows: false })] });
       return { transform, rest: [x, y, z] as const, graphic: new Graphic({ geometry: mesh, symbol, attributes: { name } }) };
     } catch (error) {
       throw new Error(`Could not load the ${name} model.`, { cause: error });

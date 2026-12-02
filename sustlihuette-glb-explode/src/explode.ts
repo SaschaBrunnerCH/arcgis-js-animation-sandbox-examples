@@ -1,4 +1,5 @@
 const duration = 1500;
+const maxFrameStep = 125;
 
 // excerpt:start
 const floorSpacing = 5; // metres of extra separation per level
@@ -48,10 +49,14 @@ export function createExplodeMotion(
 
     cancel();
     const from = progress;
-    const start = clock.now();
+    let previous = clock.now();
+    let elapsed = 0;
     const travelTime = duration * Math.abs(target - from);
     const tick: FrameRequestCallback = (now) => {
-      const t = Math.max(0, (now - start) / travelTime);
+      // Keep the transition visible after a stalled frame or a hidden tab.
+      elapsed += Math.max(0, Math.min(now - previous, maxFrameStep));
+      previous = now;
+      const t = elapsed / travelTime;
       if (t >= 1) {
         frame = undefined;
         seek(target);
