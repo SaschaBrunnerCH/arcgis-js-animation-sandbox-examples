@@ -1,10 +1,10 @@
 # Read a wind field in 3D
 
-Compare January and July winds over the North Atlantic at **175 hPa**. The scene
-keeps its camera, pressure and wind-speed legend fixed so that you can compare
-the patterns. The trails animate along streamlines in one fixed monthly field;
+Compare January and July winds at **175 hPa** on one globe. The opening view is
+the North Atlantic, with January on the left and July on the right. Swipe to
+compare the same location without moving the camera or changing the pressure or
+wind-speed scale. The trails animate along streamlines in fixed monthly fields;
 they are not observed parcel trajectories, a wind forecast, or vertical motion.
-Choosing a different month replaces the field without interpolating.
 
 ## Run locally
 
@@ -20,11 +20,16 @@ Open the localhost URL printed by Vite. Run `pnpm check`, `pnpm test`, and
 uses the `@arcgis/create` Vite/TypeScript template's map-component integration,
 adapted to `arcgis-scene` with ArcGIS core and components pinned to 5.2.9.
 
-Choose a month, or **Hide trails** to keep the selection without running the
-animation. The pinned renderer is hidden rather than paused. With reduced
-motion enabled, trails stay hidden until **Show trails** is pressed. If wind
-tiles do not load, check your connection and use **Retry** on the selected
-month. If the scene fails to start, check WebGL2 support and reload.
+Drag the globe on either side to explore and scroll or pinch to zoom between
+regional and globe views. Drag the divider to reveal more of a month. When the
+divider is focused, use its arrow keys to adjust the split, **Home** for July
+only, or **End** for January only.
+
+Use **Hide trails** to explore the basemap without motion. The layers are
+removed rather than paused. With reduced motion enabled, both start hidden
+until **Show trails** is pressed. If tiles do not load, check the month's
+status and retry that month without disturbing the other one, your camera, or
+the divider. If a scene fails to start, check WebGL2 support and reload.
 
 ## Data and rendering
 
@@ -35,9 +40,12 @@ month. If the scene fails to start, check WebGL2 support and reload.
   Esri terms; no tiles are bundled or redistributed.
 - `StdPressure` is **17,500 Pa**, or **175 hPa**. `StdTime` is a month number,
   not an event date: January (`1`, REST slice `0`) or July (`7`, REST slice
-  `24`). One `ImageryTileLayer` at a time feeds
-  [SceneView's `FlowRenderer`](https://developers.arcgis.com/javascript/latest/sample-code/layers-imagerytilelayer-flow-3d-global/).
-  Color encodes wind speed in m/s; the trail animation rate is a display setting.
+  `24`). Each full-size scene has its own `ImageryTileLayer` and
+  [`FlowRenderer`](https://developers.arcgis.com/javascript/latest/sample-code/layers-imagerytilelayer-flow-3d-global/).
+  The input-owning scene drives both cameras. The divider clips the passive
+  January scene, not its viewport, and never changes or interpolates data.
+  Both use the same wind-speed scale in m/s; trail animation rate is a display
+  setting.
 - The **8,000 m** absolute-height offset is a drawing choice, not a conversion
   of pressure to altitude. This example does not model a 3D volume or use terrain.
 - Internet access is required for the wind service, Esri World Light Gray

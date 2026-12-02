@@ -17,7 +17,7 @@ function untilCancelled<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
 }
 
 export function createSelection(
-  load: (slice: WindSlice, signal: AbortSignal) => Promise<boolean>,
+  load: (slice: WindSlice, signal: AbortSignal, reportMissingTile: () => void) => Promise<void>,
   render: (state: SelectionState) => void,
   timeout = 20_000,
 ) {
@@ -45,9 +45,19 @@ export function createSelection(
       const timer = setTimeout(() => {
         request.abort(new Error("Wind tiles or the 3D scene took too long to load."));
       }, timeout);
+      let ready = false;
+      let missingTiles = false;
+      const reportMissingTile = () => {
+        if (active !== request || signal.aborted || missingTiles) return;
+        missingTiles = true;
+        if (ready) render({ phase: "ready", slice, missingTiles });
+      };
       try {
-        const missingTiles = await untilCancelled(load(slice, signal), signal);
-        if (active === request) render({ phase: "ready", slice, missingTiles });
+        await untilCancelled(load(slice, signal, reportMissingTile), signal);
+        if (active === request && !signal.aborted) {
+          ready = true;
+          render({ phase: "ready", slice, missingTiles });
+        }
       } catch (error) {
         if (active === request) {
           cancel();

@@ -6,7 +6,6 @@ const months = {
 } as const;
 
 export type Month = keyof typeof months;
-export const initialMonth: Month = 1;
 const pressurePa = 17_500;
 
 // excerpt:start

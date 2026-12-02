@@ -13,12 +13,16 @@ import DimensionalDefinition from "@arcgis/core/layers/support/DimensionalDefini
 import type PixelBlock from "@arcgis/core/layers/support/PixelBlock.js";
 import FlowRenderer from "@arcgis/core/renderers/FlowRenderer.js";
 import ColorVariable from "@arcgis/core/renderers/visualVariables/ColorVariable.js";
+import type SceneView from "@arcgis/core/views/SceneView.js";
+import Constraints from "@arcgis/core/views/3d/constraints/Constraints.js";
 import Environment from "@arcgis/core/views/3d/environment/Environment.js";
 import ColorBackground from "@arcgis/core/webscene/background/ColorBackground.js";
+import { followCamera } from "./camera-sync.ts";
 import { createSelection } from "./selection.ts";
 import type { SelectionState } from "./selection.ts";
-import { initialMonth, windSlice } from "./slices.ts";
+import { windSlice } from "./slices.ts";
 import type { Month, WindSlice } from "./slices.ts";
+import { bindSwipe } from "./swipe.ts";
 
 esriConfig.request.useIdentity = false;
 
@@ -34,17 +38,12 @@ const speedStops = [
 ];
 
 const stage = document.querySelector<HTMLElement>("#view")!;
-const monthControl = document.querySelector<HTMLSelectElement>("#month")!;
 const motion = document.querySelector<HTMLButtonElement>("#motion")!;
-const retry = document.querySelector<HTMLButtonElement>("#retry")!;
-const status = document.querySelector<HTMLElement>("#status")!;
-const selected = document.querySelector<HTMLElement>("#selected")!;
-const pressure = document.querySelector<HTMLElement>("#pressure")!;
 const legend = document.querySelector<HTMLOListElement>("#speeds")!;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
-let month: Month = initialMonth;
 let showTrails = !reducedMotion.matches;
+document.querySelector("#pressure")!.textContent = windSlice(1).pressure;
 document.querySelector("#offset")!.textContent = `${drawOffsetMeters.toLocaleString("en")} m`;
 legend.style.setProperty("--ramp", speedStops.map(({ color }) => color).join(", "));
 for (const { value } of speedStops) {
@@ -53,58 +52,133 @@ for (const { value } of speedStops) {
   legend.append(tick);
 }
 
-const scene = document.querySelector("arcgis-scene")!;
-const map = new ArcGISMap({
-  basemap: new Basemap({
-    baseLayers: [new TileLayer({
-      url: "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer",
-    })],
-  }),
-});
-scene.map = map;
-scene.viewingMode = "global";
-scene.camera = new Camera({
+const openingCamera = new Camera({
   position: { longitude: -39, latitude: 43, z: 9_000_000 },
   heading: 0,
   tilt: 0,
 });
-scene.environment = new Environment({
+const altitude = { min: 650_000, max: 36_000_000 };
+const createEnvironment = () => new Environment({
   atmosphereEnabled: false,
   starsEnabled: false,
   lighting: { type: "virtual" },
   background: new ColorBackground({ color: [225, 235, 239, 1] }),
 });
 
-const selection = createSelection(loadWind, renderSelection);
 class GraphicsError extends Error {}
+const startupError = new GraphicsError("The 3D scene did not start. Check WebGL2 and graphics acceleration, then retry or reload.");
+const contextError = new GraphicsError("The 3D scene lost its graphics context. Retry or reload.");
 
-const sceneReady = scene.viewOnReady().then(() => {
-  const { view } = scene;
-  view.ui.components = [];
-  watch(() => view.fatalError, (error) => {
-    if (!error || !showTrails || stage.dataset.phase === "loading") return;
-    selection.cancel();
-    renderSelection({ phase: "error", slice: windSlice(month), error: new GraphicsError("The 3D scene lost its graphics context. Retry or reload the page.") });
+function createSide(month: Month, passiveSurface?: HTMLElement) {
+  const name = month === 1 ? "January" : "July";
+  const id = name.toLowerCase();
+  const scene = document.querySelector<HTMLElementTagNameMap["arcgis-scene"]>(`#${id}`)!;
+  const status = document.querySelector<HTMLElement>(`#status-${id}`)!;
+  const retry = document.querySelector<HTMLButtonElement>(`#retry-${id}`)!;
+  const slice = windSlice(month);
+  const map = new ArcGISMap({
+    basemap: new Basemap({
+      baseLayers: [new TileLayer({
+        url: "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer",
+      })],
+    }),
   });
-  return view;
-});
-void sceneReady.catch(() => { /* The active selection reports scene initialization failures. */ });
 
-async function loadWind(slice: WindSlice, signal: AbortSignal) {
-  let startupTimer: ReturnType<typeof setTimeout> | undefined;
-  const startupTimeout = new Promise<never>((_, reject) => {
-    startupTimer = setTimeout(reject, 12_000);
+  scene.map = map;
+  scene.viewingMode = "global";
+  scene.camera = openingCamera.clone();
+  scene.constraints = new Constraints({ altitude });
+  scene.environment = createEnvironment();
+  if (!passiveSurface) scene.aria = { label: "Interactive 3D wind globe" };
+
+  let disposed = false;
+  let sceneError: GraphicsError | undefined;
+  let sceneOpened = false;
+  let watchGraphics: { remove(): void } | undefined;
+  let state: SelectionState = { phase: "hidden", slice };
+  const render = () => {
+    const { phase } = state;
+    let message = phase === "hidden" ? "Trails hidden."
+      : phase === "loading" ? "Loading wind tiles…"
+      : phase === "ready" ? state.missingTiles ? "Some wind tiles did not load." : "Wind data loaded."
+      : state.error instanceof GraphicsError ? state.error.message
+      : `${state.error instanceof Error ? state.error.message : "The wind field could not load."} Check your connection and retry.`;
+    if (phase !== "error" && (sceneError || !sceneOpened)) {
+      const graphics = sceneError?.message ?? "Opening the 3D scene…";
+      message = phase === "hidden" ? `${graphics} ${message}` : graphics;
+    }
+    const text = `${name}: ${message}`;
+    if (status.textContent !== text) status.textContent = text;
+    status.dataset.phase = sceneError || phase === "error" ? "error" : phase;
+    retry.hidden = phase === "hidden" || phase === "loading";
+    passiveSurface?.toggleAttribute("data-ready", sceneOpened && !sceneError);
+  };
+  const update = (next: SelectionState) => {
+    state = next;
+    render();
+  };
+  const selection = createSelection(async (slice, signal, reportMissingTile) => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(startupError), 12_000);
+    });
+    const view = await Promise.race([ready, timeout]).finally(() => clearTimeout(timer));
+    signal.throwIfAborted();
+    if (view.fatalError) {
+      view.tryFatalErrorRecovery();
+      await whenOnce(() => !view.fatalError, { signal: AbortSignal.any([signal, AbortSignal.timeout(12_000)]) })
+        .catch(() => { throw new GraphicsError("The 3D scene could not recover its graphics context. Reload or try a WebGL2-capable browser."); });
+    }
+    return loadWind(map, view, slice, signal, reportMissingTile);
+  }, update);
+
+  const startupTimer = setTimeout(() => {
+    sceneError = startupError;
+    render();
+  }, 12_000);
+  const ready = scene.viewOnReady().then(() => {
+    const { view } = scene;
+    if (disposed) return view;
+    clearTimeout(startupTimer);
+    sceneOpened = true;
+    view.ui.components = [];
+    if (passiveSurface) view.navigation.gamepad.enabled = false;
+    watchGraphics = watch(() => view.fatalError, error => {
+      sceneError = error ? contextError : undefined;
+      if (error && state.phase === "ready") {
+        selection.cancel();
+        update({ phase: "error", slice, error: contextError });
+      } else {
+        render();
+      }
+    }, { initial: true });
+    return view;
+  }, () => {
+    clearTimeout(startupTimer);
+    if (!disposed) {
+      sceneError = startupError;
+      render();
+    }
+    throw startupError;
   });
-  const view = await Promise.race([sceneReady, startupTimeout])
-    .catch(() => { throw new GraphicsError("The 3D scene did not start. Check that your browser supports WebGL2 and has graphics acceleration enabled, then reload or retry."); })
-    .finally(() => clearTimeout(startupTimer));
+
+  retry.addEventListener("click", () => void selection.select(month, showTrails));
+  return {
+    ready,
+    setVisibility: () => void selection.select(month, showTrails),
+    dispose() {
+      disposed = true;
+      clearTimeout(startupTimer);
+      watchGraphics?.remove();
+      selection.cancel();
+    },
+  };
+}
+
+async function loadWind(
+  map: ArcGISMap, view: SceneView, slice: WindSlice, signal: AbortSignal, reportMissingTile: () => void,
+) {
   signal.throwIfAborted();
-  if (view.fatalError) {
-    view.tryFatalErrorRecovery();
-    await whenOnce(() => !view.fatalError, { signal: AbortSignal.any([signal, AbortSignal.timeout(12_000)]) })
-      .catch(() => { throw new GraphicsError("The 3D scene could not recover its graphics context. Reload the page or try a WebGL2-capable browser."); });
-  }
-
   const layer = new ImageryTileLayer({
     url: windService,
     title: slice.label,
@@ -123,7 +197,6 @@ async function loadWind(slice: WindSlice, signal: AbortSignal) {
   const fetchTile = layer.fetchTile.bind(layer);
   const attempted = Promise.withResolvers<void>();
   let usable = 0;
-  let failed = false;
   layer.fetchTile = async (...args) => {
     const pending = () => !signal.aborted && !args[3]?.signal?.aborted;
     try {
@@ -132,12 +205,7 @@ async function loadWind(slice: WindSlice, signal: AbortSignal) {
       if (pending() && block?.pixels?.length && block.validPixelCount !== 0) usable++;
       return result;
     } catch (error) {
-      if (pending() && !failed) {
-        failed = true;
-        if (stage.dataset.phase === "ready") {
-          renderSelection({ phase: "ready", slice, missingTiles: true });
-        }
-      }
+      if (pending()) reportMissingTile();
       throw error;
     } finally {
       if (pending()) attempted.resolve();
@@ -155,45 +223,30 @@ async function loadWind(slice: WindSlice, signal: AbortSignal) {
   }
   await Promise.race([attempted.promise, whenOnce(() => view.fatalError, { signal })]);
   signal.throwIfAborted();
-  await whenOnce(() => view.fatalError || (!layerView.updating && !view.updating), { signal });
-  if (view.fatalError) throw new GraphicsError("The 3D scene lost its graphics context. Retry or reload the page.");
+  await whenOnce(() => view.fatalError || !layerView.updating, { signal });
+  if (view.fatalError) throw contextError;
   if (layerView.suspended) throw new Error("The 3D scene could not render wind trails.");
   if (!usable) throw new Error("No usable wind tiles arrived.");
-  return failed;
 }
 
-function renderSelection(state: SelectionState) {
-  const { slice, phase } = state;
-  stage.dataset.phase = phase;
-  selected.textContent = slice.label;
-  pressure.textContent = slice.pressure;
+const july = createSide(7);
+const january = createSide(1, document.querySelector<HTMLElement>("#january-mask")!);
+let watchCamera: { remove(): void } | undefined;
+let disposed = false;
+void Promise.all([july.ready, january.ready]).then(([source, target]) => {
+  if (!disposed) watchCamera = followCamera(source, target);
+}, () => { /* Each side reports its own scene initialization failure. */ });
+
+bindSwipe(stage, document.querySelector<HTMLElement>("#divider")!, document.querySelector<HTMLInputElement>("#swipe")!);
+const refresh = () => {
   motion.textContent = showTrails ? "Hide trails" : "Show trails";
-  retry.hidden = !showTrails;
-  if (phase === "ready") {
-    stage.dataset.renderedMonth = String(slice.month);
-    status.textContent = state.missingTiles
-      ? "Wind data loaded, but some tiles did not load. Retry to request them again."
-      : "Wind data loaded. If trails are missing, retry.";
-  } else {
-    delete stage.dataset.renderedMonth;
-    status.textContent = phase === "hidden" ? "Trails hidden. The monthly average stays selected."
-      : phase === "loading" ? `Loading ${slice.label}…`
-      : state.error instanceof GraphicsError ? state.error.message
-      : `${state.error instanceof Error ? state.error.message : "The wind field could not load."} Check your connection and retry.`;
-  }
-}
-
-const refresh = () => void selection.select(month, showTrails);
-monthControl.value = String(month);
-monthControl.addEventListener("change", () => {
-  month = monthControl.value === "7" ? 7 : 1;
-  refresh();
-});
+  january.setVisibility();
+  july.setVisibility();
+};
 motion.addEventListener("click", () => {
   showTrails = !showTrails;
   refresh();
 });
-retry.addEventListener("click", refresh);
 reducedMotion.addEventListener("change", (event) => {
   if (event.matches && showTrails) {
     showTrails = false;
@@ -201,6 +254,10 @@ reducedMotion.addEventListener("change", (event) => {
   }
 });
 window.addEventListener("pagehide", (event) => {
-  if (!event.persisted) selection.cancel();
+  if (event.persisted) return;
+  disposed = true;
+  watchCamera?.remove();
+  january.dispose();
+  july.dispose();
 });
 refresh();
