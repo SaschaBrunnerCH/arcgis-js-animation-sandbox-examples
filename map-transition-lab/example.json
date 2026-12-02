@@ -1,0 +1,21 @@
+{
+  "id": "map-transition-lab",
+  "title": "Map Transition Lab",
+  "summary": "Compare sixteen VFX-JS effects plus a hard cut between the same two Utrecht bookmarks in 2D or 3D.",
+  "location": "Utrecht, Netherlands",
+  "view": "2d-3d",
+  "technique": "screen-space-transition",
+  "useCase": "transition-viewpoints",
+  "dataType": "viewpoints",
+  "motion": "Domplein and Park Lepelenburg alternate through the chosen dissolve, sweep, zoom, pixel or glitch effect.",
+  "avoidWhen": "Use a simple cut or crossfade when an expressive effect would distract from the map's information.",
+  "understand": {
+    "why": "Comparing effects on identical before and after frames isolates what each one does to orientation.",
+    "data": "The same two Utrecht bookmarks in MapView and SceneView, and MIT-licensed VFX-JS shaders.",
+    "time": "Choose a duration and press Play. Each jump starts at the current bookmark and ends at the other.",
+    "change": "Preview effects in the dropdown, then try them in 2D and 3D at the same duration."
+  },
+  "notices": [{ "kind": "warning", "title": "Some effects flicker", "message": "Only the highlighted dropdown thumbnail animates. Full-size effects play on request. Reduced motion skips all animation." }],
+  "excerpt": "src/jump.ts",
+  "files": ["src/main.ts", "src/configuration.ts", "src/demo-config.ts", "src/bookmarks.ts", "src/views.ts", "src/jump.ts", "src/effect-player.ts", "src/presets.ts", "src/style.css", "src/effect-picker.ts", "src/effect-thumbnails.json"]
+}

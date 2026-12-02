@@ -1,0 +1,9 @@
+{
+  "name": "3D Viewpoint Jump",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:5-24-bookworm",
+  "postCreateCommand": "cd viewpoint-jump-scene && mkdir -p \"$HOME/.local/bin\" && npx --yes corepack@0.36.0 enable --install-directory \"$HOME/.local/bin\" pnpm && \"$HOME/.local/bin/pnpm\" install --frozen-lockfile",
+  "postAttachCommand": "cd viewpoint-jump-scene && (curl --silent --fail http://127.0.0.1:5173/ >/dev/null && exit 0; if [ -n \"${CODESPACE_NAME:-}\" ] && [ -n \"${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-}\" ]; then export __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=\"${CODESPACE_NAME}-5173.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}\"; fi; exec \"$HOME/.local/bin/pnpm\" dev --host 0.0.0.0 --strictPort)",
+  "forwardPorts": [5173],
+  "portsAttributes": { "5173": { "label": "3D Viewpoint Jump", "onAutoForward": "notify" } },
+  "customizations": { "codespaces": { "openFiles": ["viewpoint-jump-scene/README.md"] } }
+}
