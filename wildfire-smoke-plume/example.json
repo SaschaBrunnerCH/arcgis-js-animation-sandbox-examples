@@ -1,0 +1,24 @@
+{
+  "id": "wildfire-smoke-plume",
+  "title": "Wildfire Smoke Plume",
+  "summary": "Use RenderNode to animate flames and drifting smoke from fictional ignition points and a broken fire line.",
+  "location": "Sierra Nevada foothills, California, United States",
+  "view": "3d",
+  "technique": "rendernode",
+  "useCase": "emit-particles",
+  "dataType": "point-source",
+  "motion": "The scene opens with still flames and smoke. On play, flames billow upward and smoke from the ignition points and broken fire line merges into a wall that bends downwind.",
+  "avoidWhen": "Do not use a visual emitter to estimate smoke exposure, model wildfire spread, or interpret active incidents.",
+  "understand": {
+    "why": "The same bounded emitter produces isolated trails or an overlapping smoke wall by changing how the terrain anchors are spaced.",
+    "data": "Four fictional points and three authored fire-line segments on real terrain. There is no observed fire perimeter, wind field, or incident feed.",
+    "time": "An independent visual clock gives each particle an age. Expired particles leave a fixed-size buffer and new ones take their place.",
+    "change": "Steer smoke with the wind controls, choose a flame mode and adjust its motion, or switch between daylight and Night mode."
+  },
+  "notices": [
+    { "kind": "warning", "title": "Synthetic illustration", "message": "This is not an active fire, a smoke forecast, or an alert." },
+    { "kind": "info", "title": "Experimental RenderNode API", "message": "Terrain can hide the smoke, and depth-sorted foreground puffs obscure puffs behind them. This is not a volumetric simulation." }
+  ],
+  "excerpt": "src/emitter.ts",
+  "files": ["src/main.ts", "src/emitter.ts", "src/plume-node.ts", "src/smoke-order.ts", "src/preset.ts", "src/style.css", "test/emitter.test.ts"]
+}

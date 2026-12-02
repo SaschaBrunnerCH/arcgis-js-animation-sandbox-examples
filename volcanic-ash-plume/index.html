@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="example-digest" content="standalone" />
+    <title>Volcanic Ash Plume</title>
+    <link rel="icon" href="data:;base64,=" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Volcanic Ash Plume</h1>
+        <p>Watch ash rise, molten fragments burst from the vent, and lava glow on Mount Etna.</p>
+        <p class="notice"><strong>Synthetic illustration.</strong> Not a real eruption, ash forecast, or alert.</p>
+      </header>
+      <arcgis-scene id="view" viewing-mode="global" aria-label="Mount Etna and the illustrative ash source"></arcgis-scene>
+      <section class="controls" aria-label="Particle playback">
+        <button id="playback" type="button" disabled>Play</button>
+        <button id="reset" type="button" disabled>Reset</button>
+        <button id="night" type="button" aria-pressed="false" disabled>Night mode</button>
+        <p id="status" role="status">Loading the 3D scene…</p>
+        <div class="sliders">
+          <label for="eruption-height">Eruption height</label>
+          <input id="eruption-height" type="range" min="50" max="150" value="100" aria-describedby="height-help" disabled />
+          <output for="eruption-height" id="height-percent">100%</output>
+          <p id="height-help">Raise or lower the ash, flare, and molten fragments.</p>
+          <label for="explosion-power">Explosion power</label>
+          <input id="explosion-power" type="range" min="25" max="200" value="100" aria-describedby="power-help" disabled />
+          <output for="explosion-power" id="power-percent">100%</output>
+          <p id="power-help">Widen the burst and throw fragments farther outward. These are visual controls, not physical measurements.</p>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

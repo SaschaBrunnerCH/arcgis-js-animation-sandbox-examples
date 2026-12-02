@@ -44,7 +44,8 @@
         "show-direction",
         "replay-observations",
         "replay-simulation",
-        "guide-camera"
+        "guide-camera",
+        "emit-particles"
       ]
     },
     "dataType": {
@@ -52,7 +53,8 @@
       "enum": [
         "route-geometry",
         "timestamped-positions",
-        "scalar-grid"
+        "scalar-grid",
+        "point-source"
       ]
     },
     "motion": {

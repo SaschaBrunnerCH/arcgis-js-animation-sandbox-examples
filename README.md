@@ -11,6 +11,8 @@ for JavaScript. Each project has its own dependencies, lockfile, and README.
 | [Raster Frame Replay](chaiseren-avalanche/) | Animate a terrain-draped raster by swapping saved grid frames. |
 | [3D Mesh Frame Replay](chaiseren-avalanche-mesh/) | Animate a terrain-following mesh by swapping geometry built from the same grid frames. |
 | [Guided 3D Camera Path](guided-camera-path/) | Guide a camera through a fly-in and orbit on a 3D globe at an even speed along a spline. |
+| [Volcanic Ash Plume](volcanic-ash-plume/) | Animate synthetic ash, bursts of glowing ejecta, and a lava trail. |
+| [Wildfire Smoke Plume](wildfire-smoke-plume/) | Animate flames, drifting smoke trails, and a smoke wall along a fictional fire line. |
 
 ## Run locally
 
