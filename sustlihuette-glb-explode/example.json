@@ -19,7 +19,7 @@
     {
       "kind": "info",
       "title": "Illustrative separation",
-      "message": "Vertical offsets are for inspection, not surveyed positions. The scene omits terrain to expose the basement."
+      "message": "Vertical offsets are for inspection, not surveyed positions. The scene uses Esri World Imagery and World Elevation."
     },
     {
       "kind": "info",

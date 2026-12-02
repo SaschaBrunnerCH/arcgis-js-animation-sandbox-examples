@@ -18,8 +18,9 @@ pnpm build
 ```
 
 Open the localhost URL printed by Vite. WebGL2 and access to the default
-versioned ArcGIS CDN assets (including model decoders) are required. The model
-ships with the app; no login, basemap or terrain service is needed. The
+versioned ArcGIS CDN assets (including model decoders), Esri World Imagery,
+and World Elevation are required. The model ships with the app; no login is
+needed. The
 text-only StackBlitz launcher does not support these binary assets.
 
 ## Model and technique
@@ -28,7 +29,7 @@ Sustlihütte 3D model v30 by Sascha Brunner. The five GLBs are unmodified,
 textured model parts, ordered basement through roof. Their metre-based,
 Y-up source coordinates share a single origin. The ArcGIS mesh loader converts
 the up axis; the scene places all parts at 46.75169° N, 8.470733° E and uses
-2255.86 m as the supplied display height. No terrain correction is applied.
+2255.86 m as the supplied model datum.
 The extra 5 m per level is illustrative, not a feature of the actual hut.
 
 Inspired by [Raluca Nicola's Explode View](https://github.com/RalucaNicola/JSAPI_demos/tree/main/explode-view)

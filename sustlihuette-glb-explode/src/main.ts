@@ -3,6 +3,7 @@ import "@arcgis/map-components/components/arcgis-scene";
 import "@arcgis/map-components/components/arcgis-navigation-toggle";
 import "@arcgis/map-components/components/arcgis-zoom";
 import "@esri/calcite-components/components/calcite-shell";
+import Basemap from "@arcgis/core/Basemap.js";
 import ArcGISMap from "@arcgis/core/Map.js";
 import Camera from "@arcgis/core/Camera.js";
 import Graphic from "@arcgis/core/Graphic.js";
@@ -11,7 +12,9 @@ import { watch, whenOnce } from "@arcgis/core/core/reactiveUtils.js";
 import Point from "@arcgis/core/geometry/Point.js";
 import MeshTransform from "@arcgis/core/geometry/support/MeshTransform.js";
 import { createFromGLTF } from "@arcgis/core/geometry/support/meshUtils.js";
+import ElevationLayer from "@arcgis/core/layers/ElevationLayer.js";
 import GraphicsLayer from "@arcgis/core/layers/GraphicsLayer.js";
+import TileLayer from "@arcgis/core/layers/TileLayer.js";
 import MeshSymbol3D from "@arcgis/core/symbols/MeshSymbol3D.js";
 import FillSymbol3DLayer from "@arcgis/core/symbols/FillSymbol3DLayer.js";
 import Environment from "@arcgis/core/views/3d/environment/Environment.js";
@@ -66,7 +69,17 @@ async function setup() {
     tilt: 69,
     fov: defaultFov,
   });
-  scene.map = new ArcGISMap({ layers: [layer], ground: { opacity: 0, navigationConstraint: { type: "none" } } });
+  const imagery = new TileLayer({
+    url: "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
+  });
+  const terrain = new ElevationLayer({
+    url: "https://elevation3d.arcgis.com/arcgis/rest/services/WorldElevation3D/Terrain3D/ImageServer",
+  });
+  scene.map = new ArcGISMap({
+    basemap: new Basemap({ baseLayers: [imagery] }),
+    ground: { layers: [terrain] },
+    layers: [layer],
+  });
 
   const view = scene.view;
   const abort = new AbortController();
@@ -88,6 +101,12 @@ async function setup() {
     const diagonal = Math.atan(Math.tan(halfVertical) * Math.hypot(1, width / height)) * 360 / Math.PI;
     scene.cameraFov = Math.min(170, Math.max(defaultFov, diagonal));
   }, { initial: true }));
+
+  try {
+    await Promise.all([imagery.load({ signal: abort.signal }), terrain.load({ signal: abort.signal })]);
+  } catch (error) {
+    throw new Error("Could not load Esri imagery or terrain.", { cause: error });
+  }
 
   const floors = await Promise.all(parts.map(async ([name, url]) => {
     try {
