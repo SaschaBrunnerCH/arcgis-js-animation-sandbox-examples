@@ -1,5 +1,4 @@
 import "./style.css";
-import "@arcgis/core/assets/esri/themes/light/main.css";
 import "@arcgis/map-components/components/arcgis-scene";
 import ArcGISMap from "@arcgis/core/Map.js";
 import Camera from "@arcgis/core/Camera.js";
@@ -11,7 +10,6 @@ import { createEmitter, createFlame, driftAtBearing } from "./emitter.ts";
 import { PlumeNode, pointEmitter, type FlameMode } from "./plume-node.ts";
 import { preset, sampleFireSegment } from "./preset.ts";
 
-esriConfig.assetsPath = new URL("./", document.baseURI).href;
 esriConfig.request.useIdentity = false;
 
 const scene = document.querySelector("arcgis-scene")!;

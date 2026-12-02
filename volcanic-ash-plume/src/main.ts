@@ -1,5 +1,4 @@
 import "./style.css";
-import "@arcgis/core/assets/esri/themes/light/main.css";
 import "@arcgis/map-components/components/arcgis-scene";
 import ArcGISMap from "@arcgis/core/Map.js";
 import Camera from "@arcgis/core/Camera.js";
@@ -13,7 +12,6 @@ import { createLava } from "./lava.ts";
 import { PlumeNode, pointEmitter } from "./plume-node.ts";
 import { createEruptionStyles, preset } from "./preset.ts";
 
-esriConfig.assetsPath = new URL("./", document.baseURI).href;
 esriConfig.request.useIdentity = false;
 
 const scene = document.querySelector("arcgis-scene")!;
