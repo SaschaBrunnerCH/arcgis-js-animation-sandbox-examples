@@ -105,15 +105,22 @@ figcaption {
   padding: .45rem .75rem;
 }
 
-figcaption strong:last-child { text-align: right; }
+.january-caption, .july-caption { grid-row: 1; }
+.january-caption { grid-column: 1; }
+.july-caption { grid-column: 3; text-align: right; }
+figure:has(#view[data-visible-month="january"]) .july-caption,
+figure:has(#view[data-visible-month="july"]) .january-caption,
+figure:has(#view[data-visible-month]) figcaption small { display: none; }
 figcaption small { font-weight: 400; }
-figcaption :is(small, span), #instructions { color: #435d5b; }
+figcaption :is(small, span), #instructions, #fallback-instructions { color: #435d5b; }
 #pressure {
+  grid-column: 2;
+  grid-row: 1;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
-#instructions {
+:is(#instructions, #fallback-instructions) {
   padding: 0 .75rem .45rem;
   font-size: .88rem;
 }
@@ -144,6 +151,16 @@ figcaption :is(small, span), #instructions { color: #435d5b; }
 
 #january-mask:not([data-ready]) arcgis-scene { opacity: 0; }
 
+#view[data-january-only] #january-mask {
+  clip-path: none;
+  pointer-events: auto;
+}
+
+#view[data-january-only] #july {
+  opacity: 0;
+  pointer-events: none;
+}
+
 .seam {
   position: absolute;
   inset: 0 auto 0 var(--split);
@@ -154,7 +171,7 @@ figcaption :is(small, span), #instructions { color: #435d5b; }
   pointer-events: none;
 }
 
-#view[data-full] .seam { display: none; }
+#view[data-visible-month] .seam { display: none; }
 
 #divider {
   position: absolute;

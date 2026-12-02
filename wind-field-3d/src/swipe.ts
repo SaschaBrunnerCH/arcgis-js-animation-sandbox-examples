@@ -6,10 +6,13 @@ export function swipePosition(start: number, anchorX: number, clientX: number, l
 }
 
 export function bindSwipe(stage: HTMLElement, handle: HTMLElement, slider: HTMLInputElement) {
+  let januaryOnly = false;
   const render = () => {
     const january = slider.valueAsNumber;
     stage.style.setProperty("--split", `${january}%`);
-    stage.toggleAttribute("data-full", january === 0 || january === 100);
+    const visible = januaryOnly || january === 100 ? "january" : january === 0 ? "july" : undefined;
+    if (visible) stage.dataset.visibleMonth = visible;
+    else delete stage.dataset.visibleMonth;
     slider.setAttribute("aria-valuetext", january === 0 ? "July only" : january === 100 ? "January only" :
       `${january}% January on the left, ${100 - january}% July on the right`);
   };
@@ -33,4 +36,14 @@ export function bindSwipe(stage: HTMLElement, handle: HTMLElement, slider: HTMLI
     if (event.pointerId === drag?.id) drag = undefined;
   });
   render();
+  return (fallback: boolean) => {
+    januaryOnly = fallback;
+    stage.toggleAttribute("data-january-only", fallback);
+    handle.hidden = fallback;
+    if (fallback && drag) {
+      if (handle.hasPointerCapture(drag.id)) handle.releasePointerCapture(drag.id);
+      drag = undefined;
+    }
+    render();
+  };
 }

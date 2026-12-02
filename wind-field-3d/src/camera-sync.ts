@@ -15,3 +15,32 @@ export function followCamera(source: CameraView, target: CameraView) {
     if (source.camera && !source.fatalError && !target.fatalError) target.camera = source.camera.clone();
   }, { initial: true });
 }
+
+export function coordinateCameras(setJanuaryOnly: (fallback: boolean) => void) {
+  let fallback = false;
+  let following: ReturnType<typeof followCamera> | undefined;
+  const stop = () => {
+    following?.remove();
+    following = undefined;
+  };
+  return {
+    update(july: CameraView | undefined, january: CameraView | undefined, julyFailed: boolean) {
+      if (julyFailed || !july) {
+        stop();
+        if (julyFailed && january && !january.fatalError && !fallback) {
+          fallback = true;
+          setJanuaryOnly(true);
+        }
+        return;
+      }
+      if (!january) return;
+      if (fallback) {
+        if (january.camera) july.camera = january.camera.clone();
+        fallback = false;
+        setJanuaryOnly(false);
+      }
+      following ??= followCamera(july, january);
+    },
+    stop,
+  };
+}

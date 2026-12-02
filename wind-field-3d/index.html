@@ -18,11 +18,12 @@
         </header>
         <figure>
           <figcaption>
-            <strong>January <small>left</small></strong>
+            <strong class="january-caption">January <small>left</small></strong>
             <span id="pressure">175 hPa</span>
-            <strong>July <small>right</small></strong>
+            <strong class="july-caption">July <small>right</small></strong>
           </figcaption>
           <p id="instructions">Drag either side to explore the globe. Drag the divider or use its arrow keys to compare; Home and End reveal a full month.</p>
+          <p id="fallback-instructions" role="status" hidden>July’s 3D scene is unavailable. You can still navigate January.</p>
           <div id="view">
             <arcgis-scene id="july"></arcgis-scene>
             <div id="january-mask" aria-hidden="true" inert>

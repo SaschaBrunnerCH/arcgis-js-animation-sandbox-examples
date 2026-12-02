@@ -17,7 +17,7 @@ import type SceneView from "@arcgis/core/views/SceneView.js";
 import Constraints from "@arcgis/core/views/3d/constraints/Constraints.js";
 import Environment from "@arcgis/core/views/3d/environment/Environment.js";
 import ColorBackground from "@arcgis/core/webscene/background/ColorBackground.js";
-import { followCamera } from "./camera-sync.ts";
+import { coordinateCameras } from "./camera-sync.ts";
 import { createSelection } from "./selection.ts";
 import type { SelectionState } from "./selection.ts";
 import { windSlice } from "./slices.ts";
@@ -66,10 +66,10 @@ const createEnvironment = () => new Environment({
 });
 
 class GraphicsError extends Error {}
-const startupError = new GraphicsError("The 3D scene did not start. Check WebGL2 and graphics acceleration, then retry or reload.");
-const contextError = new GraphicsError("The 3D scene lost its graphics context. Retry or reload.");
+const startupError = new GraphicsError("The 3D scene did not start. Check WebGL2 and graphics acceleration, then reload the page.");
+const contextError = new GraphicsError("The 3D scene lost its graphics context. Recover the scene or reload the page.");
 
-function createSide(month: Month, passiveSurface?: HTMLElement) {
+function createSide(month: Month, graphicsChanged: () => void, passiveSurface?: HTMLElement) {
   const name = month === 1 ? "January" : "July";
   const id = name.toLowerCase();
   const scene = document.querySelector<HTMLElementTagNameMap["arcgis-scene"]>(`#${id}`)!;
@@ -89,11 +89,12 @@ function createSide(month: Month, passiveSurface?: HTMLElement) {
   scene.camera = openingCamera.clone();
   scene.constraints = new Constraints({ altitude });
   scene.environment = createEnvironment();
-  if (!passiveSurface) scene.aria = { label: "Interactive 3D wind globe" };
+  scene.aria = { label: "Interactive 3D wind globe" };
 
   let disposed = false;
+  let view: SceneView | undefined;
   let sceneError: GraphicsError | undefined;
-  let sceneOpened = false;
+  let recovery: AbortController | undefined;
   let watchGraphics: { remove(): void } | undefined;
   let state: SelectionState = { phase: "hidden", slice };
   const render = () => {
@@ -103,15 +104,18 @@ function createSide(month: Month, passiveSurface?: HTMLElement) {
       : phase === "ready" ? state.missingTiles ? "Some wind tiles did not load." : "Wind data loaded."
       : state.error instanceof GraphicsError ? state.error.message
       : `${state.error instanceof Error ? state.error.message : "The wind field could not load."} Check your connection and retry.`;
-    if (phase !== "error" && (sceneError || !sceneOpened)) {
-      const graphics = sceneError?.message ?? "Opening the 3D scene…";
+    const graphics = recovery ? "Recovering the 3D scene…"
+      : sceneError?.message ?? (!view && phase !== "error" ? "Opening the 3D scene…" : undefined);
+    if (graphics) {
       message = phase === "hidden" ? `${graphics} ${message}` : graphics;
     }
     const text = `${name}: ${message}`;
     if (status.textContent !== text) status.textContent = text;
     status.dataset.phase = sceneError || phase === "error" ? "error" : phase;
-    retry.hidden = phase === "hidden" || phase === "loading";
-    passiveSurface?.toggleAttribute("data-ready", sceneOpened && !sceneError);
+    retry.textContent = sceneError || recovery ? `Recover ${name} scene` : `Retry ${name}`;
+    retry.hidden = sceneError || recovery ? !view : phase === "hidden" || phase === "loading";
+    retry.disabled = Boolean(recovery);
+    passiveSurface?.toggleAttribute("data-ready", Boolean(view && !sceneError));
   };
   const update = (next: SelectionState) => {
     state = next;
@@ -122,53 +126,87 @@ function createSide(month: Month, passiveSurface?: HTMLElement) {
     const timeout = new Promise<never>((_, reject) => {
       timer = setTimeout(() => reject(startupError), 12_000);
     });
-    const view = await Promise.race([ready, timeout]).finally(() => clearTimeout(timer));
-    signal.throwIfAborted();
-    if (view.fatalError) {
-      view.tryFatalErrorRecovery();
-      await whenOnce(() => !view.fatalError, { signal: AbortSignal.any([signal, AbortSignal.timeout(12_000)]) })
-        .catch(() => { throw new GraphicsError("The 3D scene could not recover its graphics context. Reload or try a WebGL2-capable browser."); });
-    }
-    return loadWind(map, view, slice, signal, reportMissingTile);
+    const readyView = await Promise.race([ready, timeout]).finally(() => clearTimeout(timer));
+    if (readyView.fatalError) throw contextError;
+    return loadWind(map, readyView, slice, signal, reportMissingTile);
   }, update);
 
   const startupTimer = setTimeout(() => {
     sceneError = startupError;
     render();
+    graphicsChanged();
   }, 12_000);
   const ready = scene.viewOnReady().then(() => {
-    const { view } = scene;
-    if (disposed) return view;
+    if (disposed) return scene.view;
     clearTimeout(startupTimer);
-    sceneOpened = true;
-    view.ui.components = [];
-    if (passiveSurface) view.navigation.gamepad.enabled = false;
-    watchGraphics = watch(() => view.fatalError, error => {
+    const readyView = view = scene.view;
+    readyView.ui.components = [];
+    if (passiveSurface) readyView.navigation.gamepad.enabled = false;
+    watchGraphics = watch(() => readyView.fatalError, error => {
+      const hadError = Boolean(sceneError);
       sceneError = error ? contextError : undefined;
-      if (error && state.phase === "ready") {
+      if (error && (state.phase === "ready" || state.phase === "loading")) {
         selection.cancel();
         update({ phase: "error", slice, error: contextError });
       } else {
         render();
       }
+      graphicsChanged();
+      if (!error && hadError && showTrails && state.phase === "error" && state.error instanceof GraphicsError) {
+        void selection.select(month, true);
+      }
     }, { initial: true });
-    return view;
+    return readyView;
   }, () => {
     clearTimeout(startupTimer);
     if (!disposed) {
       sceneError = startupError;
       render();
+      graphicsChanged();
     }
     throw startupError;
   });
 
-  retry.addEventListener("click", () => void selection.select(month, showTrails));
+  void ready.catch(() => { /* The side reports its scene initialization failure. */ });
+  retry.addEventListener("click", async () => {
+    if (!view || recovery) return;
+    if (!view.fatalError) {
+      if (showTrails) void selection.select(month, true);
+      return;
+    }
+
+    const recoveringView = view;
+    recovery = new AbortController();
+    render();
+    try {
+      recoveringView.tryFatalErrorRecovery();
+      await whenOnce(() => !recoveringView.fatalError, {
+        signal: AbortSignal.any([recovery.signal, AbortSignal.timeout(12_000)]),
+      });
+    } catch {
+      if (!disposed && recoveringView.fatalError) {
+        sceneError = new GraphicsError("The 3D scene did not recover. Try again or reload the page.");
+      }
+    } finally {
+      recovery = undefined;
+      if (!disposed) render();
+    }
+  });
   return {
-    ready,
+    get view() { return view; },
+    get graphicsFailed() { return Boolean(sceneError); },
+    setInteractive(interactive: boolean) {
+      const surface = passiveSurface ?? scene;
+      surface.inert = !interactive;
+      if (interactive) surface.removeAttribute("aria-hidden");
+      else surface.setAttribute("aria-hidden", "true");
+      if (view) view.navigation.gamepad.enabled = interactive;
+    },
     setVisibility: () => void selection.select(month, showTrails),
     dispose() {
       disposed = true;
       clearTimeout(startupTimer);
+      recovery?.abort();
       watchGraphics?.remove();
       selection.cancel();
     },
@@ -195,20 +233,17 @@ async function loadWind(
   // An idle layer view alone can also mean every tile failed. Observe this
   // layer's decoded tiles without changing the properties or data it renders.
   const fetchTile = layer.fetchTile.bind(layer);
-  const attempted = Promise.withResolvers<void>();
-  let usable = 0;
+  const usableTile = Promise.withResolvers<void>();
   layer.fetchTile = async (...args) => {
     const pending = () => !signal.aborted && !args[3]?.signal?.aborted;
     try {
       const result: { pixelBlock?: PixelBlock } | null = await fetchTile(...args);
       const block = result?.pixelBlock;
-      if (pending() && block?.pixels?.length && block.validPixelCount !== 0) usable++;
+      if (pending() && block?.pixels?.length && block.validPixelCount !== 0) usableTile.resolve();
       return result;
     } catch (error) {
       if (pending()) reportMissingTile();
       throw error;
-    } finally {
-      if (pending()) attempted.resolve();
     }
   };
 
@@ -221,23 +256,30 @@ async function loadWind(
   if (layerView.spatialReferenceSupported === false) {
     throw new Error("The wind layer cannot render in this scene.");
   }
-  await Promise.race([attempted.promise, whenOnce(() => view.fatalError, { signal })]);
+  // Failed or empty tiles do not settle this gate; selection's deadline bounds all-fail loads.
+  await Promise.race([usableTile.promise, whenOnce(() => view.fatalError, { signal })]);
   signal.throwIfAborted();
   await whenOnce(() => view.fatalError || !layerView.updating, { signal });
   if (view.fatalError) throw contextError;
   if (layerView.suspended) throw new Error("The 3D scene could not render wind trails.");
-  if (!usable) throw new Error("No usable wind tiles arrived.");
 }
 
-const july = createSide(7);
-const january = createSide(1, document.querySelector<HTMLElement>("#january-mask")!);
-let watchCamera: { remove(): void } | undefined;
-let disposed = false;
-void Promise.all([july.ready, january.ready]).then(([source, target]) => {
-  if (!disposed) watchCamera = followCamera(source, target);
-}, () => { /* Each side reports its own scene initialization failure. */ });
+const setSwipeFallback = bindSwipe(
+  stage, document.querySelector<HTMLElement>("#divider")!, document.querySelector<HTMLInputElement>("#swipe")!,
+);
+const instructions = document.querySelector<HTMLElement>("#instructions")!;
+const fallbackInstructions = document.querySelector<HTMLElement>("#fallback-instructions")!;
+const cameras = coordinateCameras(fallback => {
+  july.setInteractive(!fallback);
+  january.setInteractive(fallback);
+  setSwipeFallback(fallback);
+  instructions.hidden = fallback;
+  fallbackInstructions.hidden = !fallback;
+});
+const graphicsChanged = () => cameras.update(july.view, january.view, july.graphicsFailed);
+const july = createSide(7, graphicsChanged);
+const january = createSide(1, graphicsChanged, document.querySelector<HTMLElement>("#january-mask")!);
 
-bindSwipe(stage, document.querySelector<HTMLElement>("#divider")!, document.querySelector<HTMLInputElement>("#swipe")!);
 const refresh = () => {
   motion.textContent = showTrails ? "Hide trails" : "Show trails";
   january.setVisibility();
@@ -255,8 +297,7 @@ reducedMotion.addEventListener("change", (event) => {
 });
 window.addEventListener("pagehide", (event) => {
   if (event.persisted) return;
-  disposed = true;
-  watchCamera?.remove();
+  cameras.stop();
   january.dispose();
   july.dispose();
 });
