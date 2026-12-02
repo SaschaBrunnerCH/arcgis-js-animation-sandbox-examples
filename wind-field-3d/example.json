@@ -1,0 +1,24 @@
+{
+  "id": "wind-field-3d",
+  "title": "Read a wind field in 3D",
+  "summary": "Switch a fixed 3D scene between January and July wind fields at 175 hPa, and see how animated streamlines can move without the field changing.",
+  "location": "North Atlantic",
+  "view": "3d",
+  "technique": "flow-renderer",
+  "useCase": "show-direction",
+  "dataType": "vector-field",
+  "motion": "Colored trails move along streamlines above the North Atlantic. The month and pressure stay fixed until you choose a different monthly average.",
+  "avoidWhen": "Use a different method to show observed parcel trajectories, changing weather, forecasts, or vertical wind.",
+  "understand": {
+    "why": "Hold the camera, pressure and speed scale constant so you can compare two climatological wind patterns.",
+    "data": "Esri Living Atlas hosts the ERA5 monthly averages as magnitude-and-direction imagery. Credit: Copernicus, ECMWF and Esri.",
+    "time": "January and July are fixed averages from 2005–2024, not event dates. The trails move along streamlines without advancing data time.",
+    "change": "Choose January or July. Hide trails to keep the selection without motion; with reduced motion enabled, trails start hidden."
+  },
+  "notices": [
+    { "kind": "info", "title": "Pressure, not altitude", "message": "The data is at 175 hPa. The nominal 8,000 m display offset is not the altitude of that pressure surface." },
+    { "kind": "info", "title": "Online 3D example", "message": "Requires WebGL2, the public Living Atlas wind tiles, an Esri basemap and versioned SDK CDN assets. No sign-in or API key is required." }
+  ],
+  "excerpt": "src/slices.ts",
+  "files": ["src/main.ts", "src/style.css", "src/slices.ts", "src/selection.ts", "test/slices.test.ts"]
+}

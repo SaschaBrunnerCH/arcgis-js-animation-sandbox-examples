@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="example-digest" content="standalone" />
+    <link rel="stylesheet" href="https://js.arcgis.com/5.2.9/@arcgis/core/assets/esri/themes/light/main.css" />
+    <link rel="icon" href="data:;base64,=" />
+    <title>Read a wind field in 3D</title>
+  </head>
+  <body>
+    <calcite-shell>
+      <main>
+        <header>
+          <p class="eyebrow">Monthly climate averages · 3D scene</p>
+          <h1>Read a wind field in 3D</h1>
+          <p>Compare January and July at one pressure level. Moving trails follow streamlines in a fixed wind field; they don’t track parcels of air.</p>
+        </header>
+        <fieldset>
+          <legend>Compare monthly averages</legend>
+          <div class="controls">
+            <label for="month">Month</label>
+            <select id="month">
+              <option value="1">January</option>
+              <option value="7">July</option>
+            </select>
+            <button type="button" id="motion">Hide trails</button>
+            <button type="button" id="retry" hidden>Retry</button>
+          </div>
+        </fieldset>
+        <figure>
+          <figcaption>
+            <strong id="selected">January monthly average</strong>
+            <span id="pressure">175 hPa</span>
+          </figcaption>
+          <div id="view" data-phase="loading" role="img" aria-label="Fixed 3D view of the North Atlantic">
+            <arcgis-scene inert></arcgis-scene>
+          </div>
+          <p id="status" role="status">Opening the 3D scene…</p>
+        </figure>
+        <div class="notes">
+          <section aria-labelledby="speed-title">
+            <h2 id="speed-title">Wind speed (m/s)</h2>
+            <ol id="speeds" aria-label="Wind speed scale in meters per second"></ol>
+          </section>
+          <p>The <strong id="offset">8,000 m</strong> offset places the wind layer above the globe for display. It is not the altitude of the 175 hPa pressure surface.</p>
+        </div>
+        <footer>
+          <a href="https://www.arcgis.com/home/item.html?id=3de721e9c4d84e72ac65c761f7d47668">Wind data</a>:
+          Copernicus, ECMWF and Esri · Basemap: Esri, HERE, Garmin, USGS and contributors
+        </footer>
+      </main>
+    </calcite-shell>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
