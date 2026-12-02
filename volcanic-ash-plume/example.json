@@ -1,0 +1,24 @@
+{
+  "id": "volcanic-ash-plume",
+  "title": "Volcanic Ash Plume",
+  "summary": "Use RenderNode to animate synthetic ash, glowing ejecta, and a lava trail on Mount Etna.",
+  "location": "Mount Etna, Italy",
+  "view": "3d",
+  "technique": "rendernode",
+  "useCase": "emit-particles",
+  "dataType": "point-source",
+  "motion": "A small molten vent is visible before playback. During the eruption, fragments tumble outward beneath billowing ash, and lava advances down the slope into two channels.",
+  "avoidWhen": "Do not use a visual emitter to estimate ash transport, interpret volcanic activity, or communicate an alert.",
+  "understand": {
+    "why": "Use depth-tested RenderNode particles for ash and ejecta and terrain-draped polygons for the lava ribbon.",
+    "data": "One authored summit-rim vent and two connected downhill routes on real terrain. There are no eruption or weather observations.",
+    "time": "One visual clock synchronizes ash pulses, flares, and ejecta births, and reveals lava strips by distance.",
+    "change": "Adjust eruption height and outward burst power, toggle Night mode, or edit the lava waypoints in src/preset.ts."
+  },
+  "notices": [
+    { "kind": "warning", "title": "Synthetic illustration", "message": "This is not a real eruption, an ash forecast, or an alert." },
+    { "kind": "info", "title": "Experimental RenderNode API", "message": "Depth-tested sprites can be hidden by terrain; they do not form a volumetric simulation." }
+  ],
+  "excerpt": "src/emitter.ts",
+  "files": ["src/main.ts", "src/emitter.ts", "src/plume-node.ts", "src/particle-order.ts", "src/lava.ts", "src/preset.ts", "src/style.css", "test/emitter.test.ts", "test/lava.test.ts"]
+}
