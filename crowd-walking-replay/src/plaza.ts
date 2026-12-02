@@ -1,5 +1,4 @@
 import "./style.css";
-import "@arcgis/core/assets/esri/themes/light/main.css";
 import "@arcgis/map-components/components/arcgis-scene";
 import Basemap from "@arcgis/core/Basemap.js";
 import Camera from "@arcgis/core/Camera.js";
@@ -16,7 +15,6 @@ import TileLayer from "@arcgis/core/layers/TileLayer.js";
 import VirtualLighting from "@arcgis/core/views/3d/environment/VirtualLighting.js";
 import { replayArea } from "./tracks.ts";
 
-esriConfig.assetsPath = new URL("./", document.baseURI).href;
 esriConfig.request.useIdentity = false;
 
 const spatialReference = SpatialReference.WebMercator;

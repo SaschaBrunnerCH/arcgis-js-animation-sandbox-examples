@@ -1,5 +1,4 @@
 import "./style.css";
-import "@arcgis/core/assets/esri/themes/light/main.css";
 import "@arcgis/map-components/components/arcgis-scene";
 import ArcGISMap from "@arcgis/core/Map.js";
 import Camera from "@arcgis/core/Camera.js";
@@ -11,7 +10,6 @@ import { geodeticUtilsCalculateDistanceAndAzimuth, geodeticUtilsLoad } from "@ar
 import { projectExecute, projectLoad } from "@arcgis/core/geometry/operators/projectOperator.js";
 import { buildPath, duration, subject, waypoints, type Point3 } from "./path.ts";
 
-esriConfig.assetsPath = new URL("./", document.baseURI).href;
 esriConfig.request.useIdentity = false;
 
 const scene = document.querySelector("arcgis-scene")!;

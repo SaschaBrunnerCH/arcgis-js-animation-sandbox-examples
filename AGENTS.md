@@ -16,6 +16,10 @@ not support pnpm 12, use `npx --yes pnpm@12.23.0` in place of `pnpm`.
 
 - Keep the exact ArcGIS Maps SDK for JavaScript 5.2.x version pinned in
   `package.json` and `pnpm-lock.yaml`.
+- Use the SDK and components' default
+  [CDN asset paths](https://developers.arcgis.com/javascript/latest/working-with-assets/).
+  Do not copy SDK asset directories into builds. Match the Core theme URL in
+  `index.html` to the installed `@arcgis/core` version.
 - Keep the data attribution in the example README. Route and rail geometry
   traced from OpenStreetMap remains under ODbL.
 - Never add API keys or set a global `esriConfig.apiKey`.

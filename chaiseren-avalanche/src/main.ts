@@ -1,5 +1,4 @@
 import "./config.ts";
-import "@arcgis/core/assets/esri/themes/light/main.css";
 import "./style.css";
 import "@arcgis/map-components/components/arcgis-scene";
 import ArcGISMap from "@arcgis/core/Map.js";
