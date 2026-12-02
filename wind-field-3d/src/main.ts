@@ -38,11 +38,9 @@ const speedStops = [
 ];
 
 const stage = document.querySelector<HTMLElement>("#view")!;
-const motion = document.querySelector<HTMLButtonElement>("#motion")!;
 const legend = document.querySelector<HTMLOListElement>("#speeds")!;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
-let showTrails = !reducedMotion.matches;
 document.querySelector("#pressure")!.textContent = windSlice(1).pressure;
 document.querySelector("#offset")!.textContent = `${drawOffsetMeters.toLocaleString("en")} m`;
 legend.style.setProperty("--ramp", speedStops.map(({ color }) => color).join(", "));
@@ -67,14 +65,13 @@ const createEnvironment = () => new Environment({
 
 class GraphicsError extends Error {}
 const startupError = new GraphicsError("The 3D scene did not start. Check WebGL2 and graphics acceleration, then reload the page.");
-const contextError = new GraphicsError("The 3D scene lost its graphics context. Recover the scene or reload the page.");
+const contextError = new GraphicsError("The 3D scene lost its graphics context. Reload the page.");
 
 function createSide(month: Month, graphicsChanged: () => void, passiveSurface?: HTMLElement) {
   const name = month === 1 ? "January" : "July";
   const id = name.toLowerCase();
   const scene = document.querySelector<HTMLElementTagNameMap["arcgis-scene"]>(`#${id}`)!;
   const status = document.querySelector<HTMLElement>(`#status-${id}`)!;
-  const retry = document.querySelector<HTMLButtonElement>(`#retry-${id}`)!;
   const slice = windSlice(month);
   const map = new ArcGISMap({
     basemap: new Basemap({
@@ -94,27 +91,22 @@ function createSide(month: Month, graphicsChanged: () => void, passiveSurface?: 
   let disposed = false;
   let view: SceneView | undefined;
   let sceneError: GraphicsError | undefined;
-  let recovery: AbortController | undefined;
   let watchGraphics: { remove(): void } | undefined;
   let state: SelectionState = { phase: "hidden", slice };
   const render = () => {
     const { phase } = state;
-    let message = phase === "hidden" ? "Trails hidden."
+    let message = phase === "hidden" ? "Trails hidden by your reduced-motion setting."
       : phase === "loading" ? "Loading wind tiles…"
-      : phase === "ready" ? state.missingTiles ? "Some wind tiles did not load." : "Wind data loaded."
+      : phase === "ready" ? state.missingTiles ? "Some wind tiles did not load. Reload if tiles stay missing." : "Wind data loaded."
       : state.error instanceof GraphicsError ? state.error.message
-      : `${state.error instanceof Error ? state.error.message : "The wind field could not load."} Check your connection and retry.`;
-    const graphics = recovery ? "Recovering the 3D scene…"
-      : sceneError?.message ?? (!view && phase !== "error" ? "Opening the 3D scene…" : undefined);
+      : `${state.error instanceof Error ? state.error.message : "The wind field could not load."} Check your connection and reload the page.`;
+    const graphics = sceneError?.message ?? (!view && phase !== "error" ? "Opening the 3D scene…" : undefined);
     if (graphics) {
       message = phase === "hidden" ? `${graphics} ${message}` : graphics;
     }
     const text = `${name}: ${message}`;
     if (status.textContent !== text) status.textContent = text;
     status.dataset.phase = sceneError || phase === "error" ? "error" : phase;
-    retry.textContent = sceneError || recovery ? `Recover ${name} scene` : `Retry ${name}`;
-    retry.hidden = sceneError || recovery ? !view : phase === "hidden" || phase === "loading";
-    retry.disabled = Boolean(recovery);
     passiveSurface?.toggleAttribute("data-ready", Boolean(view && !sceneError));
   };
   const update = (next: SelectionState) => {
@@ -152,7 +144,7 @@ function createSide(month: Month, graphicsChanged: () => void, passiveSurface?: 
         render();
       }
       graphicsChanged();
-      if (!error && hadError && showTrails && state.phase === "error" && state.error instanceof GraphicsError) {
+      if (!error && hadError && !reducedMotion.matches && state.phase === "error" && state.error instanceof GraphicsError) {
         void selection.select(month, true);
       }
     }, { initial: true });
@@ -168,30 +160,6 @@ function createSide(month: Month, graphicsChanged: () => void, passiveSurface?: 
   });
 
   void ready.catch(() => { /* The side reports its scene initialization failure. */ });
-  retry.addEventListener("click", async () => {
-    if (!view || recovery) return;
-    if (!view.fatalError) {
-      if (showTrails) void selection.select(month, true);
-      return;
-    }
-
-    const recoveringView = view;
-    recovery = new AbortController();
-    render();
-    try {
-      recoveringView.tryFatalErrorRecovery();
-      await whenOnce(() => !recoveringView.fatalError, {
-        signal: AbortSignal.any([recovery.signal, AbortSignal.timeout(12_000)]),
-      });
-    } catch {
-      if (!disposed && recoveringView.fatalError) {
-        sceneError = new GraphicsError("The 3D scene did not recover. Try again or reload the page.");
-      }
-    } finally {
-      recovery = undefined;
-      if (!disposed) render();
-    }
-  });
   return {
     get view() { return view; },
     get graphicsFailed() { return Boolean(sceneError); },
@@ -202,11 +170,10 @@ function createSide(month: Month, graphicsChanged: () => void, passiveSurface?: 
       else surface.setAttribute("aria-hidden", "true");
       if (view) view.navigation.gamepad.enabled = interactive;
     },
-    setVisibility: () => void selection.select(month, showTrails),
+    setVisibility: () => void selection.select(month, !reducedMotion.matches),
     dispose() {
       disposed = true;
       clearTimeout(startupTimer);
-      recovery?.abort();
       watchGraphics?.remove();
       selection.cancel();
     },
@@ -281,20 +248,10 @@ const july = createSide(7, graphicsChanged);
 const january = createSide(1, graphicsChanged, document.querySelector<HTMLElement>("#january-mask")!);
 
 const refresh = () => {
-  motion.textContent = showTrails ? "Hide trails" : "Show trails";
   january.setVisibility();
   july.setVisibility();
 };
-motion.addEventListener("click", () => {
-  showTrails = !showTrails;
-  refresh();
-});
-reducedMotion.addEventListener("change", (event) => {
-  if (event.matches && showTrails) {
-    showTrails = false;
-    refresh();
-  }
-});
+reducedMotion.addEventListener("change", refresh);
 window.addEventListener("pagehide", (event) => {
   if (event.persisted) return;
   cameras.stop();

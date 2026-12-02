@@ -25,11 +25,10 @@ regional and globe views. Drag the divider to reveal more of a month. When the
 divider is focused, use its arrow keys to adjust the split, **Home** for July
 only, or **End** for January only.
 
-Use **Hide trails** to explore the basemap without motion. The layers are
-removed rather than paused. With reduced motion enabled, both start hidden
-until **Show trails** is pressed. If tiles do not load, check the month's
-status and retry that month without disturbing the other one, your camera, or
-the divider. If a scene fails to start, check WebGL2 support and reload.
+Trails animate automatically unless your system requests reduced motion. You can
+still navigate the basemap with reduced motion enabled. If tiles stay missing,
+check your connection and reload the page. If a scene fails to start, check
+WebGL2 support and reload.
 
 ## Data and rendering
 

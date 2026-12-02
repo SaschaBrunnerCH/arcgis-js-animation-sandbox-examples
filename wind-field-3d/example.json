@@ -13,7 +13,7 @@
     "why": "Share a camera, pressure level and speed scale so you can compare two climatological wind patterns at the same place.",
     "data": "Esri Living Atlas hosts the ERA5 monthly averages as magnitude-and-direction imagery. Credit: Copernicus, ECMWF and Esri.",
     "time": "January and July are fixed averages from 2005–2024, not event dates. The trails move along streamlines without advancing data time.",
-    "change": "Drag either side of the globe to explore, then move the divider with a pointer or the arrow keys to compare. Hide both fields' trails with one control; they start hidden with reduced motion."
+    "change": "Drag either side of the globe to explore, then move the divider with a pointer or the arrow keys to compare. Trails stay hidden while your system requests reduced motion."
   },
   "notices": [
     { "kind": "info", "title": "Pressure, not altitude", "message": "The data is at 175 hPa. The nominal 8,000 m display offset is not the altitude of that pressure surface." },

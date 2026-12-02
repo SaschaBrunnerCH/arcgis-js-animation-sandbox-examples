@@ -52,41 +52,7 @@ h1 {
   text-transform: uppercase;
 }
 
-fieldset {
-  margin: 0;
-  min-width: 0;
-  padding: .45rem .75rem .75rem;
-  border: 1px solid #b9ccc6;
-  background: #fff;
-}
-
-legend {
-  padding-inline: .25rem;
-  font-weight: 650;
-}
-
-.controls {
-  display: flex;
-  gap: .45rem .65rem;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-button {
-  min-height: 2.4rem;
-  padding: .35rem .65rem;
-  border: 1px solid #7d9993;
-  border-radius: .3rem;
-  background: #fff;
-  color: #172f36;
-  font: inherit;
-  cursor: pointer;
-  font-weight: 650;
-}
-
-button:hover { background: #f0f3ee; }
-
-:is(button, a):focus-visible,
+a:focus-visible,
 #divider:has(:focus-visible) {
   outline: 2px solid #075e61;
   outline-offset: 3px;
