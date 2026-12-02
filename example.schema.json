@@ -38,7 +38,8 @@
         "raster-frames",
         "mesh-frames",
         "time-filtering",
-        "screen-space-transition"
+        "screen-space-transition",
+        "flow-renderer"
       ]
     },
     "useCase": {
@@ -59,7 +60,8 @@
         "timestamped-positions",
         "scalar-grid",
         "point-source",
-        "viewpoints"
+        "viewpoints",
+        "vector-field"
       ]
     },
     "motion": {

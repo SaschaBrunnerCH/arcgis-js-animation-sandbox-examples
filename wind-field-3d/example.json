@@ -1,0 +1,24 @@
+{
+  "id": "wind-field-3d",
+  "title": "Read a wind field in 3D",
+  "summary": "Swipe between January and July wind fields at 175 hPa on an interactive globe, with the same camera and wind-speed scale on both sides.",
+  "location": "North Atlantic",
+  "view": "3d",
+  "technique": "flow-renderer",
+  "useCase": "show-direction",
+  "dataType": "vector-field",
+  "motion": "Colored trails move along streamlines in each fixed monthly field: January on the left and July on the right. The divider reveals more or less of either field without advancing time.",
+  "avoidWhen": "Use a different method to show observed parcel trajectories, changing weather, forecasts, or vertical wind.",
+  "understand": {
+    "why": "Share a camera, pressure level and speed scale so you can compare two climatological wind patterns at the same place.",
+    "data": "Esri Living Atlas hosts the ERA5 monthly averages as magnitude-and-direction imagery. Credit: Copernicus, ECMWF and Esri.",
+    "time": "January and July are fixed averages from 2005–2024, not event dates. The trails move along streamlines without advancing data time.",
+    "change": "Drag either side of the globe to explore, then move the divider with a pointer or the arrow keys to compare. Trails stay hidden while your system requests reduced motion."
+  },
+  "notices": [
+    { "kind": "info", "title": "Pressure, not altitude", "message": "The data is at 175 hPa. The nominal 8,000 m display offset is not the altitude of that pressure surface." },
+    { "kind": "info", "title": "Online 3D example", "message": "Requires WebGL2, the public Living Atlas wind tiles, an Esri basemap and versioned SDK CDN assets. No sign-in or API key is required." }
+  ],
+  "excerpt": "src/slices.ts",
+  "files": ["src/main.ts", "src/style.css", "src/slices.ts", "src/selection.ts", "src/swipe.ts", "src/camera-sync.ts", "src/wind-layer.ts", "test/slices.test.ts", "test/comparison.test.ts", "test/wind-layer.test.ts"]
+}
