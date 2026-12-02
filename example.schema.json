@@ -39,7 +39,8 @@
         "mesh-frames",
         "time-filtering",
         "screen-space-transition",
-        "flow-renderer"
+        "flow-renderer",
+        "mesh-transforms"
       ]
     },
     "useCase": {
@@ -50,7 +51,8 @@
         "replay-simulation",
         "guide-camera",
         "emit-particles",
-        "transition-viewpoints"
+        "transition-viewpoints",
+        "inspect-model-parts"
       ]
     },
     "dataType": {
@@ -61,7 +63,8 @@
         "scalar-grid",
         "point-source",
         "viewpoints",
-        "vector-field"
+        "vector-field",
+        "glb-model"
       ]
     },
     "motion": {
@@ -154,7 +157,7 @@
       "type": "array",
       "items": {
         "type": "string",
-        "pattern": "^(?:src|test)\\/(?:[\\w-]+\\/)*[\\w.-]+\\.(?:ts|css|json|gltf)$"
+        "pattern": "^(?:src|test)\\/(?:[\\w-]+\\/)*[\\w.-]+\\.(?:ts|css|json|gltf|glb)$"
       },
       "uniqueItems": true
     }
