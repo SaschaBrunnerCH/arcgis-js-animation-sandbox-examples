@@ -48,4 +48,6 @@ WebGL2 support and reload.
 - The **8,000 m** absolute-height offset is a drawing choice, not a conversion
   of pressure to altitude. This example does not model a 3D volume or use terrain.
 - Internet access is required for the wind service, Esri World Light Gray
-  basemap and versioned SDK CDN assets. No sign-in or API key is used.
+  basemap and versioned SDK CDN assets. Basemap credits: Esri, HERE, Garmin,
+  [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) and
+  the GIS user community. No sign-in or API key is used.

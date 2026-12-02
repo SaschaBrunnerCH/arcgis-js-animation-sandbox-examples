@@ -5,41 +5,37 @@ import Basemap from "@arcgis/core/Basemap.js";
 import Camera from "@arcgis/core/Camera.js";
 import ArcGISMap from "@arcgis/core/Map.js";
 import esriConfig from "@arcgis/core/config.js";
-import { watch, whenOnce } from "@arcgis/core/core/reactiveUtils.js";
-import ImageryTileLayer from "@arcgis/core/layers/ImageryTileLayer.js";
-import type Layer from "@arcgis/core/layers/Layer.js";
+import { watch } from "@arcgis/core/core/reactiveUtils.js";
 import TileLayer from "@arcgis/core/layers/TileLayer.js";
-import DimensionalDefinition from "@arcgis/core/layers/support/DimensionalDefinition.js";
-import type PixelBlock from "@arcgis/core/layers/support/PixelBlock.js";
-import FlowRenderer from "@arcgis/core/renderers/FlowRenderer.js";
-import ColorVariable from "@arcgis/core/renderers/visualVariables/ColorVariable.js";
 import type SceneView from "@arcgis/core/views/SceneView.js";
 import Constraints from "@arcgis/core/views/3d/constraints/Constraints.js";
 import Environment from "@arcgis/core/views/3d/environment/Environment.js";
 import ColorBackground from "@arcgis/core/webscene/background/ColorBackground.js";
 import { coordinateCameras } from "./camera-sync.ts";
-import { createSelection } from "./selection.ts";
+import { bindTrailVisibility, createSelection } from "./selection.ts";
 import type { SelectionState } from "./selection.ts";
 import { windSlice } from "./slices.ts";
-import type { Month, WindSlice } from "./slices.ts";
+import type { Month } from "./slices.ts";
 import { bindSwipe } from "./swipe.ts";
+import { drawOffsetMeters, loadWind, speedStops } from "./wind-layer.ts";
 
 esriConfig.request.useIdentity = false;
 
-const windService =
-  "https://tiledimageservices.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/Global_Average_Wind_Speeds_Month_Altitude/ImageServer";
-const drawOffsetMeters = 8_000;
-const speedStops = [
-  { value: 0, color: "#1b57a6" },
-  { value: 20, color: "#007f87" },
-  { value: 40, color: "#bc9117" },
-  { value: 60, color: "#bf5025" },
-  { value: 80, color: "#981c57" },
-];
-
 const stage = document.querySelector<HTMLElement>("#view")!;
+const viewWait = document.querySelector<HTMLElement>("#view-wait")!;
 const legend = document.querySelector<HTMLOListElement>("#speeds")!;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const waiting: Record<"January" | "July", "scene" | "wind" | undefined> = { January: "scene", July: "scene" };
+
+function showLoading() {
+  const january = waiting.January === "wind";
+  const july = waiting.July === "wind";
+  const months = january && july ? "January and July" : january ? "January" : july ? "July" : "";
+  const message = months ? `Loading ${months} wind data…`
+    : waiting.January || waiting.July ? "Opening the 3D scenes…" : "";
+  viewWait.hidden = !message;
+  if (viewWait.textContent !== message) viewWait.textContent = message;
+}
 
 document.querySelector("#pressure")!.textContent = windSlice(1).pressure;
 document.querySelector("#offset")!.textContent = `${drawOffsetMeters.toLocaleString("en")} m`;
@@ -108,6 +104,8 @@ function createSide(month: Month, graphicsChanged: () => void, passiveSurface?: 
     if (status.textContent !== text) status.textContent = text;
     status.dataset.phase = sceneError || phase === "error" ? "error" : phase;
     passiveSurface?.toggleAttribute("data-ready", Boolean(view && !sceneError));
+    waiting[name] = sceneError ? undefined : !view ? "scene" : phase === "loading" ? "wind" : undefined;
+    showLoading();
   };
   const update = (next: SelectionState) => {
     state = next;
@@ -120,7 +118,7 @@ function createSide(month: Month, graphicsChanged: () => void, passiveSurface?: 
     });
     const readyView = await Promise.race([ready, timeout]).finally(() => clearTimeout(timer));
     if (readyView.fatalError) throw contextError;
-    return loadWind(map, readyView, slice, signal, reportMissingTile);
+    return loadWind(map, layer => readyView.whenLayerView(layer), slice, signal, reportMissingTile);
   }, update);
 
   const startupTimer = setTimeout(() => {
@@ -161,8 +159,7 @@ function createSide(month: Month, graphicsChanged: () => void, passiveSurface?: 
 
   void ready.catch(() => { /* The side reports its scene initialization failure. */ });
   return {
-    get view() { return view; },
-    get graphicsFailed() { return Boolean(sceneError); },
+    get health() { return { view, failed: Boolean(sceneError) }; },
     setInteractive(interactive: boolean) {
       const surface = passiveSurface ?? scene;
       surface.inert = !interactive;
@@ -170,7 +167,7 @@ function createSide(month: Month, graphicsChanged: () => void, passiveSurface?: 
       else surface.setAttribute("aria-hidden", "true");
       if (view) view.navigation.gamepad.enabled = interactive;
     },
-    setVisibility: () => void selection.select(month, !reducedMotion.matches),
+    setVisibility: (visible: boolean) => void selection.select(month, visible),
     dispose() {
       disposed = true;
       clearTimeout(startupTimer);
@@ -180,82 +177,33 @@ function createSide(month: Month, graphicsChanged: () => void, passiveSurface?: 
   };
 }
 
-async function loadWind(
-  map: ArcGISMap, view: SceneView, slice: WindSlice, signal: AbortSignal, reportMissingTile: () => void,
-) {
-  signal.throwIfAborted();
-  const layer = new ImageryTileLayer({
-    url: windService,
-    title: slice.label,
-    elevationInfo: { mode: "absolute-height", offset: drawOffsetMeters },
-    multidimensionalDefinition: slice.dimensions.map(value => new DimensionalDefinition(value)),
-    renderer: new FlowRenderer({
-      flowSpeed: 3,
-      trailLength: 20,
-      trailWidth: "2px",
-      visualVariables: [new ColorVariable({ field: "Magnitude", stops: speedStops })],
-    }),
-  });
-
-  // An idle layer view alone can also mean every tile failed. Observe this
-  // layer's decoded tiles without changing the properties or data it renders.
-  const fetchTile = layer.fetchTile.bind(layer);
-  const usableTile = Promise.withResolvers<void>();
-  layer.fetchTile = async (...args) => {
-    const pending = () => !signal.aborted && !args[3]?.signal?.aborted;
-    try {
-      const result: { pixelBlock?: PixelBlock } | null = await fetchTile(...args);
-      const block = result?.pixelBlock;
-      if (pending() && block?.pixels?.length && block.validPixelCount !== 0) usableTile.resolve();
-      return result;
-    } catch (error) {
-      if (pending()) reportMissingTile();
-      throw error;
-    }
-  };
-
-  signal.addEventListener("abort", () => {
-    map.remove(layer);
-    layer.destroy();
-  }, { once: true });
-  map.add(layer);
-  const layerView = await view.whenLayerView<Layer>(layer);
-  if (layerView.spatialReferenceSupported === false) {
-    throw new Error("The wind layer cannot render in this scene.");
-  }
-  // Failed or empty tiles do not settle this gate; selection's deadline bounds all-fail loads.
-  await Promise.race([usableTile.promise, whenOnce(() => view.fatalError, { signal })]);
-  signal.throwIfAborted();
-  await whenOnce(() => view.fatalError || !layerView.updating, { signal });
-  if (view.fatalError) throw contextError;
-  if (layerView.suspended) throw new Error("The 3D scene could not render wind trails.");
-}
-
-const setSwipeFallback = bindSwipe(
+const setSwipeMode = bindSwipe(
   stage, document.querySelector<HTMLElement>("#divider")!, document.querySelector<HTMLInputElement>("#swipe")!,
 );
 const instructions = document.querySelector<HTMLElement>("#instructions")!;
 const fallbackInstructions = document.querySelector<HTMLElement>("#fallback-instructions")!;
-const cameras = coordinateCameras(fallback => {
-  july.setInteractive(!fallback);
-  january.setInteractive(fallback);
-  setSwipeFallback(fallback);
-  instructions.hidden = fallback;
-  fallbackInstructions.hidden = !fallback;
+const cameras = coordinateCameras(mode => {
+  july.setInteractive(mode === "compare" || mode === "july");
+  january.setInteractive(mode === "january");
+  setSwipeMode(mode);
+  instructions.hidden = mode !== "compare";
+  fallbackInstructions.hidden = mode === "compare";
+  fallbackInstructions.textContent = mode === "january" ? "July’s 3D scene is unavailable. You can still navigate January."
+    : mode === "july" ? "January’s 3D scene is unavailable. You can still navigate July."
+    : mode === "unavailable" ? "The 3D comparison is unavailable. Check the scene status below." : "";
 });
-const graphicsChanged = () => cameras.update(july.view, january.view, july.graphicsFailed);
+const graphicsChanged = () => cameras.update(july.health, january.health);
 const july = createSide(7, graphicsChanged);
 const january = createSide(1, graphicsChanged, document.querySelector<HTMLElement>("#january-mask")!);
 
-const refresh = () => {
-  january.setVisibility();
-  july.setVisibility();
-};
-reducedMotion.addEventListener("change", refresh);
+const stopVisibility = bindTrailVisibility(reducedMotion, visible => {
+  january.setVisibility(visible);
+  july.setVisibility(visible);
+});
 window.addEventListener("pagehide", (event) => {
   if (event.persisted) return;
+  stopVisibility();
   cameras.stop();
   january.dispose();
   july.dispose();
 });
-refresh();

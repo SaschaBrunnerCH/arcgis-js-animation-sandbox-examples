@@ -23,7 +23,7 @@
             <strong class="july-caption">July <small>right</small></strong>
           </figcaption>
           <p id="instructions">Drag either side to explore the globe. Drag the divider or use its arrow keys to compare; Home and End reveal a full month.</p>
-          <p id="fallback-instructions" role="status" hidden>July’s 3D scene is unavailable. You can still navigate January.</p>
+          <p id="fallback-instructions" role="status" hidden></p>
           <div id="view">
             <arcgis-scene id="july"></arcgis-scene>
             <div id="january-mask" aria-hidden="true" inert>
@@ -35,11 +35,13 @@
                 aria-label="Wind comparison divider" aria-valuetext="50% January on the left, 50% July on the right" />
               <span aria-hidden="true">‹</span><span aria-hidden="true">›</span>
             </div>
+            <div id="view-wait" aria-hidden="true">Opening the 3D scenes…</div>
           </div>
         </figure>
         <p class="credits">
           <a href="https://www.arcgis.com/home/item.html?id=3de721e9c4d84e72ac65c761f7d47668">Wind data</a>:
-          Copernicus, ECMWF and Esri · Basemap: Esri, HERE, Garmin, USGS and contributors
+          Copernicus, ECMWF and Esri · Basemap: Esri, HERE, Garmin,
+          <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> and the GIS user community
         </p>
         <div class="statuses">
           <p id="status-january" role="status">January: Opening the 3D scene…</p>

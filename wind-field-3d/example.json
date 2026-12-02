@@ -20,5 +20,5 @@
     { "kind": "info", "title": "Online 3D example", "message": "Requires WebGL2, the public Living Atlas wind tiles, an Esri basemap and versioned SDK CDN assets. No sign-in or API key is required." }
   ],
   "excerpt": "src/slices.ts",
-  "files": ["src/main.ts", "src/style.css", "src/slices.ts", "src/selection.ts", "src/swipe.ts", "src/camera-sync.ts", "test/slices.test.ts", "test/comparison.test.ts"]
+  "files": ["src/main.ts", "src/style.css", "src/slices.ts", "src/selection.ts", "src/swipe.ts", "src/camera-sync.ts", "src/wind-layer.ts", "test/slices.test.ts", "test/comparison.test.ts", "test/wind-layer.test.ts"]
 }

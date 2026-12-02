@@ -95,7 +95,7 @@ test("the two loads and retries stay independent, including late tile failures",
   july.cancel();
 });
 
-test("hiding both fields cancels in-flight loads until explicit motion opt-in", async () => {
+test("hiding both fields cancels their in-flight loads", async () => {
   const states: SelectionState[] = [];
   const signals: AbortSignal[] = [];
   const delayed = Promise.withResolvers<void>();

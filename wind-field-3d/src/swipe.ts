@@ -1,3 +1,5 @@
+import type { ComparisonMode } from "./camera-sync.ts";
+
 export function swipePosition(start: number, anchorX: number, clientX: number, left: number, width: number) {
   if (width <= 0 || clientX === anchorX) return start;
   if (clientX <= left) return 0;
@@ -6,11 +8,12 @@ export function swipePosition(start: number, anchorX: number, clientX: number, l
 }
 
 export function bindSwipe(stage: HTMLElement, handle: HTMLElement, slider: HTMLInputElement) {
-  let januaryOnly = false;
+  let mode: ComparisonMode = "compare";
   const render = () => {
     const january = slider.valueAsNumber;
     stage.style.setProperty("--split", `${january}%`);
-    const visible = januaryOnly || january === 100 ? "january" : january === 0 ? "july" : undefined;
+    const visible = mode === "compare" ? january === 100 ? "january" : january === 0 ? "july" : undefined
+      : mode === "unavailable" ? undefined : mode;
     if (visible) stage.dataset.visibleMonth = visible;
     else delete stage.dataset.visibleMonth;
     slider.setAttribute("aria-valuetext", january === 0 ? "July only" : january === 100 ? "January only" :
@@ -36,11 +39,11 @@ export function bindSwipe(stage: HTMLElement, handle: HTMLElement, slider: HTMLI
     if (event.pointerId === drag?.id) drag = undefined;
   });
   render();
-  return (fallback: boolean) => {
-    januaryOnly = fallback;
-    stage.toggleAttribute("data-january-only", fallback);
-    handle.hidden = fallback;
-    if (fallback && drag) {
+  return (next: ComparisonMode) => {
+    mode = next;
+    stage.dataset.comparisonMode = mode;
+    handle.hidden = mode !== "compare";
+    if (handle.hidden && drag) {
       if (handle.hasPointerCapture(drag.id)) handle.releasePointerCapture(drag.id);
       drag = undefined;
     }

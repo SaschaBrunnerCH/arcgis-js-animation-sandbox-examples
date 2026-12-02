@@ -8,6 +8,16 @@ export type SelectionState = { slice: WindSlice } & (
   { phase: "error"; error: unknown }
 );
 
+export function bindTrailVisibility(
+  preference: Pick<MediaQueryList, "matches" | "addEventListener" | "removeEventListener">,
+  setVisible: (visible: boolean) => void,
+) {
+  const sync = () => setVisible(!preference.matches);
+  preference.addEventListener("change", sync);
+  sync();
+  return () => preference.removeEventListener("change", sync);
+}
+
 function untilCancelled<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
   const stopped = Promise.withResolvers<never>();
   const abort = () => stopped.reject(signal.reason);

@@ -76,7 +76,7 @@ figcaption {
 .july-caption { grid-column: 3; text-align: right; }
 figure:has(#view[data-visible-month="january"]) .july-caption,
 figure:has(#view[data-visible-month="july"]) .january-caption,
-figure:has(#view[data-visible-month]) figcaption small { display: none; }
+figure:has(#view:is([data-visible-month], [data-comparison-mode="unavailable"])) figcaption small { display: none; }
 figcaption small { font-weight: 400; }
 figcaption :is(small, span), #instructions, #fallback-instructions { color: #435d5b; }
 #pressure {
@@ -117,12 +117,14 @@ figcaption :is(small, span), #instructions, #fallback-instructions { color: #435
 
 #january-mask:not([data-ready]) arcgis-scene { opacity: 0; }
 
-#view[data-january-only] #january-mask {
+#view[data-comparison-mode="january"] #january-mask {
   clip-path: none;
   pointer-events: auto;
 }
 
-#view[data-january-only] #july {
+#view[data-comparison-mode="january"] #july,
+#view[data-comparison-mode="july"] #january-mask,
+#view[data-comparison-mode="unavailable"] :is(#july, #january-mask) {
   opacity: 0;
   pointer-events: none;
 }
@@ -137,7 +139,7 @@ figcaption :is(small, span), #instructions, #fallback-instructions { color: #435
   pointer-events: none;
 }
 
-#view[data-visible-month] .seam { display: none; }
+#view:is([data-visible-month], [data-comparison-mode="unavailable"]) .seam { display: none; }
 
 #divider {
   position: absolute;
@@ -172,6 +174,38 @@ figcaption :is(small, span), #instructions, #fallback-instructions { color: #435
   opacity: 0;
   pointer-events: none;
 }
+
+#view-wait {
+  position: absolute;
+  z-index: 2;
+  bottom: .7rem;
+  left: .7rem;
+  max-width: calc(100% - 1.4rem);
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .35rem .65rem;
+  border: 1px solid #b9ccc6;
+  background: #fff;
+  color: #172f36;
+  font-size: .88rem;
+  pointer-events: none;
+}
+
+#view-wait::before {
+  content: "";
+  flex: 0 0 .9rem;
+  height: .9rem;
+  border: 2px solid #b9ccc6;
+  border-top-color: #08747a;
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #view-wait::before { animation: spin .85s linear infinite; }
+}
+
+@keyframes spin { to { rotate: 1turn; } }
 
 .statuses {
   display: grid;
