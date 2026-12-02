@@ -76,26 +76,33 @@ scene.environment = new Environment({
 });
 
 const selection = createSelection(loadWind, renderSelection);
+class GraphicsError extends Error {}
+
 const sceneReady = scene.viewOnReady().then(() => {
   const { view } = scene;
   view.ui.components = [];
   watch(() => view.fatalError, (error) => {
     if (!error || !showTrails || stage.dataset.phase === "loading") return;
     selection.cancel();
-    renderSelection({ phase: "error", slice: windSlice(month), error: new Error("The 3D scene lost its graphics context.") });
+    renderSelection({ phase: "error", slice: windSlice(month), error: new GraphicsError("The 3D scene lost its graphics context. Retry or reload the page.") });
   });
   return view;
 });
 void sceneReady.catch(() => { /* The active selection reports scene initialization failures. */ });
 
 async function loadWind(slice: WindSlice, signal: AbortSignal) {
-  const view = await sceneReady.catch(() => {
-    throw new Error("The 3D scene did not start. Check WebGL2 support and reload the page.");
+  let startupTimer: ReturnType<typeof setTimeout> | undefined;
+  const startupTimeout = new Promise<never>((_, reject) => {
+    startupTimer = setTimeout(reject, 12_000);
   });
+  const view = await Promise.race([sceneReady, startupTimeout])
+    .catch(() => { throw new GraphicsError("The 3D scene did not start. Check that your browser supports WebGL2 and has graphics acceleration enabled, then reload or retry."); })
+    .finally(() => clearTimeout(startupTimer));
   signal.throwIfAborted();
   if (view.fatalError) {
     view.tryFatalErrorRecovery();
-    await whenOnce(() => !view.fatalError, { signal });
+    await whenOnce(() => !view.fatalError, { signal: AbortSignal.any([signal, AbortSignal.timeout(12_000)]) })
+      .catch(() => { throw new GraphicsError("The 3D scene could not recover its graphics context. Reload the page or try a WebGL2-capable browser."); });
   }
 
   const layer = new ImageryTileLayer({
@@ -125,7 +132,12 @@ async function loadWind(slice: WindSlice, signal: AbortSignal) {
       if (pending() && block?.pixels?.length && block.validPixelCount !== 0) usable++;
       return result;
     } catch (error) {
-      if (pending()) failed = true;
+      if (pending() && !failed) {
+        failed = true;
+        if (stage.dataset.phase === "ready") {
+          renderSelection({ phase: "ready", slice, missingTiles: true });
+        }
+      }
       throw error;
     } finally {
       if (pending()) attempted.resolve();
@@ -144,7 +156,8 @@ async function loadWind(slice: WindSlice, signal: AbortSignal) {
   await Promise.race([attempted.promise, whenOnce(() => view.fatalError, { signal })]);
   signal.throwIfAborted();
   await whenOnce(() => view.fatalError || (!layerView.updating && !view.updating), { signal });
-  if (view.fatalError || layerView.suspended) throw new Error("The 3D scene could not render wind trails.");
+  if (view.fatalError) throw new GraphicsError("The 3D scene lost its graphics context. Retry or reload the page.");
+  if (layerView.suspended) throw new Error("The 3D scene could not render wind trails.");
   if (!usable) throw new Error("No usable wind tiles arrived.");
   return failed;
 }
@@ -155,16 +168,17 @@ function renderSelection(state: SelectionState) {
   selected.textContent = slice.label;
   pressure.textContent = slice.pressure;
   motion.textContent = showTrails ? "Hide trails" : "Show trails";
-  retry.hidden = !(phase === "error" || (phase === "ready" && state.missingTiles));
+  retry.hidden = !showTrails;
   if (phase === "ready") {
     stage.dataset.renderedMonth = String(slice.month);
     status.textContent = state.missingTiles
-      ? "Some wind tiles did not load. Retry for the full field."
-      : "Trails are moving through this fixed field.";
+      ? "Wind data loaded, but some tiles did not load. Retry to request them again."
+      : "Wind data loaded. If trails are missing, retry.";
   } else {
     delete stage.dataset.renderedMonth;
     status.textContent = phase === "hidden" ? "Trails hidden. The monthly average stays selected."
       : phase === "loading" ? `Loading ${slice.label}…`
+      : state.error instanceof GraphicsError ? state.error.message
       : `${state.error instanceof Error ? state.error.message : "The wind field could not load."} Check your connection and retry.`;
   }
 }
