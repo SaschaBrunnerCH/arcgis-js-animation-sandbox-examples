@@ -4,6 +4,7 @@ import type { Month, WindSlice } from "./slices.ts";
 export type SelectionState = { slice: WindSlice } & (
   { phase: "hidden" } |
   { phase: "loading" } |
+  { phase: "preparing" } |
   { phase: "ready"; missingTiles: boolean } |
   { phase: "error"; error: unknown }
 );
@@ -27,7 +28,7 @@ function untilCancelled<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
 }
 
 export function createSelection(
-  load: (slice: WindSlice, signal: AbortSignal, reportMissingTile: () => void) => Promise<void>,
+  load: (slice: WindSlice, signal: AbortSignal, reportMissingTile: () => void, reportPreparing: () => void) => Promise<void>,
   render: (state: SelectionState) => void,
   timeout = 20_000,
 ) {
@@ -55,6 +56,11 @@ export function createSelection(
       const timer = setTimeout(() => {
         request.abort(new Error("Wind tiles or the 3D scene took too long to load."));
       }, timeout);
+      const reportPreparing = () => {
+        if (active !== request || signal.aborted) return;
+        clearTimeout(timer);
+        render({ phase: "preparing", slice });
+      };
       let ready = false;
       let missingTiles = false;
       const reportMissingTile = () => {
@@ -63,7 +69,7 @@ export function createSelection(
         if (ready) render({ phase: "ready", slice, missingTiles });
       };
       try {
-        await untilCancelled(load(slice, signal, reportMissingTile), signal);
+        await untilCancelled(load(slice, signal, reportMissingTile, reportPreparing), signal);
         if (active === request && !signal.aborted) {
           ready = true;
           render({ phase: "ready", slice, missingTiles });

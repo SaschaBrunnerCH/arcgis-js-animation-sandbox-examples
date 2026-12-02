@@ -1,4 +1,5 @@
 import type ArcGISMap from "@arcgis/core/Map.js";
+import { whenOnce } from "@arcgis/core/core/reactiveUtils.js";
 import ImageryTileLayer from "@arcgis/core/layers/ImageryTileLayer.js";
 import DimensionalDefinition from "@arcgis/core/layers/support/DimensionalDefinition.js";
 import type PixelBlock from "@arcgis/core/layers/support/PixelBlock.js";
@@ -20,10 +21,14 @@ export const speedStops = [
 
 export async function loadWind(
   map: ArcGISMap,
-  whenLayerView: (layer: ImageryTileLayer) => Promise<Pick<LayerView, "spatialReferenceSupported">>,
+  view: {
+    readonly updating: boolean;
+    whenLayerView(layer: ImageryTileLayer): Promise<Pick<LayerView, "spatialReferenceSupported" | "suspended" | "updating">>;
+  },
   slice: WindSlice,
   signal: AbortSignal,
   reportMissingTile: () => void,
+  reportPreparing: () => void,
 ) {
   signal.throwIfAborted();
   const layer = new ImageryTileLayer({
@@ -61,13 +66,15 @@ export async function loadWind(
   }, { once: true });
 
   map.add(layer);
-  const supported = whenLayerView(layer).then(layerView => {
+  const attached = view.whenLayerView(layer).then(layerView => {
     if (layerView.spatialReferenceSupported === false) {
       throw new Error("The wind layer cannot render in this scene.");
     }
+    return layerView;
   });
-  // Decoded data is sufficient; waiting for renderer idle would keep the
-  // destructive startup deadline running during ordinary globe navigation.
-  await Promise.all([supported, usableTile.promise]);
+  const [layerView] = await Promise.all([attached, usableTile.promise]);
   signal.throwIfAborted();
+  // Stop the download deadline, but keep the loading badge through SDK render preparation.
+  reportPreparing();
+  await whenOnce(() => !view.updating && !layerView.updating && !layerView.suspended, { signal });
 }

@@ -178,7 +178,7 @@ figcaption :is(small, span), #instructions, #fallback-instructions { color: #435
 #view-wait {
   position: absolute;
   z-index: 2;
-  bottom: .7rem;
+  bottom: 4.5rem;
   left: .7rem;
   max-width: calc(100% - 1.4rem);
   display: flex;

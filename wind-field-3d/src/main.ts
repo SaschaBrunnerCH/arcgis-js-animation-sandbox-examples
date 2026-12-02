@@ -25,13 +25,15 @@ const stage = document.querySelector<HTMLElement>("#view")!;
 const viewWait = document.querySelector<HTMLElement>("#view-wait")!;
 const legend = document.querySelector<HTMLOListElement>("#speeds")!;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-const waiting: Record<"January" | "July", "scene" | "wind" | undefined> = { January: "scene", July: "scene" };
+const waiting: Record<"January" | "July", "scene" | "loading" | "preparing" | undefined> = { January: "scene", July: "scene" };
 
 function showLoading() {
-  const january = waiting.January === "wind";
-  const july = waiting.July === "wind";
-  const months = january && july ? "January and July" : january ? "January" : july ? "July" : "";
-  const message = months ? `Loading ${months} wind data…`
+  const months = (phase: "loading" | "preparing") =>
+    (["January", "July"] as const).filter(month => waiting[month] === phase).join(" and ");
+  const loading = months("loading");
+  const preparing = months("preparing");
+  const message = loading ? `Loading ${loading} wind data…`
+    : preparing ? `Preparing ${preparing} wind trails…`
     : waiting.January || waiting.July ? "Opening the 3D scenes…" : "";
   viewWait.hidden = !message;
   if (viewWait.textContent !== message) viewWait.textContent = message;
@@ -93,6 +95,7 @@ function createSide(month: Month, graphicsChanged: () => void, passiveSurface?: 
     const { phase } = state;
     let message = phase === "hidden" ? "Trails hidden by your reduced-motion setting."
       : phase === "loading" ? "Loading wind tiles…"
+      : phase === "preparing" ? "Preparing wind trails…"
       : phase === "ready" ? state.missingTiles ? "Some wind tiles did not load. Reload if tiles stay missing." : "Wind data loaded."
       : state.error instanceof GraphicsError ? state.error.message
       : `${state.error instanceof Error ? state.error.message : "The wind field could not load."} Check your connection and reload the page.`;
@@ -104,21 +107,22 @@ function createSide(month: Month, graphicsChanged: () => void, passiveSurface?: 
     if (status.textContent !== text) status.textContent = text;
     status.dataset.phase = sceneError || phase === "error" ? "error" : phase;
     passiveSurface?.toggleAttribute("data-ready", Boolean(view && !sceneError));
-    waiting[name] = sceneError ? undefined : !view ? "scene" : phase === "loading" ? "wind" : undefined;
+    waiting[name] = sceneError ? undefined : !view ? "scene"
+      : phase === "loading" || phase === "preparing" ? phase : undefined;
     showLoading();
   };
   const update = (next: SelectionState) => {
     state = next;
     render();
   };
-  const selection = createSelection(async (slice, signal, reportMissingTile) => {
+  const selection = createSelection(async (slice, signal, reportMissingTile, reportPreparing) => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const timeout = new Promise<never>((_, reject) => {
       timer = setTimeout(() => reject(startupError), 12_000);
     });
     const readyView = await Promise.race([ready, timeout]).finally(() => clearTimeout(timer));
     if (readyView.fatalError) throw contextError;
-    return loadWind(map, layer => readyView.whenLayerView(layer), slice, signal, reportMissingTile);
+    return loadWind(map, readyView, slice, signal, reportMissingTile, reportPreparing);
   }, update);
 
   const startupTimer = setTimeout(() => {
@@ -135,7 +139,7 @@ function createSide(month: Month, graphicsChanged: () => void, passiveSurface?: 
     watchGraphics = watch(() => readyView.fatalError, error => {
       const hadError = Boolean(sceneError);
       sceneError = error ? contextError : undefined;
-      if (error && (state.phase === "ready" || state.phase === "loading")) {
+      if (error && (state.phase === "ready" || state.phase === "loading" || state.phase === "preparing")) {
         selection.cancel();
         update({ phase: "error", slice, error: contextError });
       } else {
