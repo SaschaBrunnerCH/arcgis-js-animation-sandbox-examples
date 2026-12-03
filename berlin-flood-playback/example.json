@@ -1,0 +1,41 @@
+{
+  "id": "berlin-flood-playback",
+  "title": "Compare exact and smooth flood playback",
+  "summary": "Use one elapsed model clock for saved depth snapshots or interpolated playback in a 2D depth canvas and an ArcGIS 3D water surface.",
+  "location": "Berlin I model crop (local coordinates)",
+  "view": "2d-3d",
+  "technique": "rendernode",
+  "useCase": "replay-simulation",
+  "dataType": "scalar-grid",
+  "motion": "Blue water spreads across the dry terrain, deepens in low spots, then recedes. Exact holds the same view until the next saved model time. Smooth deepens and moves the shoreline between those same states. Both views use the same depth scale.",
+  "avoidWhen": "Avoid visual interpolation when you need actual solver output between saved frames, verified shoreline timing, or a georeferenced map. For a 2D-only display, the canvas does not require the experimental RenderNode.",
+  "understand": {
+    "why": "One sampled depth field and one fixed threshold make the top-down colors and the height of the indexed 3D water surface explain the same changes.",
+    "data": "UrbanFloodCast v3 Berlin I design-storm simulation: one terrain plane and 25 depth planes in metres, cropped to 104 by 80 cells at one metre and repacked from the source float32 TIFFs. The fixed NoData mask is separate from dry terrain.",
+    "time": "Two model hours with a saved frame every five minutes. Exact holds the latest saved frame; Smooth linearly blends adjacent depths with no change to the clock.",
+    "change": "Adjust playback speed in src/main.ts or the shared depth scale and threshold in src/playback.ts. Keep the 2D canvas and the mesh on the same sampled state."
+  },
+  "notices": [
+    {
+      "kind": "warning",
+      "title": "Simulation and visual interpolation",
+      "message": "A hypothetical rainstorm, not observations or a forecast. Smooth adds display states, not solver output. The grid has no verified geographic placement."
+    },
+    {
+      "kind": "warning",
+      "title": "Experimental RenderNode",
+      "message": "The water pass depends on the experimental SDK render graph and a WebGL2 depth buffer. The example pins the ArcGIS Maps SDK version."
+    }
+  ],
+  "excerpt": "src/playback.ts",
+  "files": [
+    "src/main.ts",
+    "src/style.css",
+    "src/berlin-depth.json",
+    "src/playback.ts",
+    "src/grid.ts",
+    "src/terrain.ts",
+    "src/water-node.ts",
+    "test/playback.test.ts"
+  ]
+}

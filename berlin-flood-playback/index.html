@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="example-digest" content="standalone" />
+    <link rel="stylesheet" href="https://js.arcgis.com/5.2.9/@arcgis/core/assets/esri/themes/light/main.css" />
+    <title>Compare exact and smooth flood playback</title>
+    <link rel="icon" href="data:;base64,=" />
+  </head>
+  <body class="calcite-mode-light">
+    <calcite-shell>
+      <main>
+        <header>
+          <p class="eyebrow">UrbanFloodCast · Berlin I design storm</p>
+          <h1>Compare exact and smooth flood playback</h1>
+          <p><strong>Model demonstration only.</strong> This hypothetical storm is not an observation or forecast.
+            Smooth is visual interpolation, not a new simulation.</p>
+        </header>
+        <section class="replay" aria-labelledby="timeline-heading">
+          <h2 id="timeline-heading">Simulation timeline</h2>
+          <fieldset id="controls" disabled aria-labelledby="timeline-heading">
+            <div class="controls">
+              <button id="play" type="button">Play</button>
+              <button id="reset" type="button">Reset</button>
+              <div class="modes" role="group" aria-label="Playback mode">
+                <label><input id="exact" type="radio" name="mode" value="exact" checked /> Exact</label>
+                <label><input id="smooth" type="radio" name="mode" value="smooth" /> Smooth</label>
+              </div>
+              <div class="seek">
+                <label for="time">Elapsed model time</label>
+                <input id="time" type="range" min="0" max="7200" step="1" value="0" list="stops" />
+                <datalist id="stops"></datalist>
+                <span id="readout">00:00:00</span>
+              </div>
+            </div>
+          </fieldset>
+          <p id="status" role="status" data-phase="loading">Loading the starting state in both views…</p>
+        </section>
+        <div class="scenes">
+          <figure>
+            <figcaption id="depth-caption"><strong>2D depth</strong> <span>Top-down · 104 × 80 m</span></figcaption>
+            <div class="depth-panel">
+              <canvas id="depth" role="img" aria-labelledby="depth-caption" aria-describedby="legend">
+                Top-down view of the modeled depth grid.
+              </canvas>
+            </div>
+          </figure>
+          <figure>
+            <figcaption id="scene-caption"><strong>3D water surface</strong> <span>Local terrain + depth · 1:1 height</span></figcaption>
+            <arcgis-scene id="scene" viewing-mode="local" aria-labelledby="scene-caption"></arcgis-scene>
+          </figure>
+        </div>
+        <div id="legend" class="legend" role="group" aria-label="Shared water depth legend">
+          <strong>Water depth</strong>
+          <span class="swatch"><i id="dry"></i> <span id="dry-label">Dry / ≤ 0.01 m</span></span>
+          <span class="swatch"><i id="outside"></i> Outside model (NoData)</span>
+          <span id="water-scale"></span>
+          <span id="depth-range">&gt;0.01–1.6 m</span>
+        </div>
+        <p class="credits">Data: Xu et al., UrbanFloodCast v3,
+          <a href="https://doi.org/10.5281/zenodo.15700880">DOI 10.5281/zenodo.15700880</a> ·
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+          Depth and terrain cropped and repacked. No geographic placement.
+          The 3D view uses the experimental ArcGIS RenderNode API.</p>
+      </main>
+    </calcite-shell>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
