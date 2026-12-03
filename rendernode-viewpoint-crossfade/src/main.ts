@@ -109,7 +109,7 @@ async function jump(place: Place) {
   updateControls();
   try {
     const result = await controller.jump(place, effect, motion.matches);
-    if (!lifetime.signal.aborted && !viewDestroyed) report(result.kind, describe(result, place, effect));
+    if (!lifetime.signal.aborted && !viewDestroyed && !lost) report(result.kind, describe(result, place, effect));
   } finally {
     busy = false;
     updateControls();
