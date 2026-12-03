@@ -1,0 +1,42 @@
+{
+  "id": "sustlihuette-glb-explode",
+  "title": "Explode a GLB building by floor",
+  "summary": "Separate the textured floors and roof of the Sustlihütte with one animation clock, then put the hut back together.",
+  "location": "Sustlihütte, Switzerland",
+  "view": "3d",
+  "technique": "mesh-transforms",
+  "useCase": "inspect-model-parts",
+  "dataType": "glb-model",
+  "understand": {
+    "why": "Rigid offsets expose the interior of a building without changing any vertices or moving the camera.",
+    "data": "Five textured floor and roof GLBs from Sustlihütte model v30 share one geographic anchor and one metre-based model origin.",
+    "time": "An illustrative 1.5-second transition moves from rest to five metres of extra separation per level. Scrub or reverse from the current pose.",
+    "change": "Export each rigid part with the same origin. Change the part order and spacing to tune how the floors separate."
+  },
+  "motion": "The basement stays put. Each higher floor rises farther than the one below it, and the roof rises the most. Assemble returns every part to its original position.",
+  "avoidWhen": "Use a cutaway when parts must stay in their true positions, or an animation-clip player for skinning or morphing.",
+  "notices": [
+    {
+      "kind": "info",
+      "title": "Illustrative separation",
+      "message": "Vertical offsets are for inspection, not surveyed positions. The scene uses Esri World Imagery and World Elevation."
+    },
+    {
+      "kind": "info",
+      "title": "Binary model assets",
+      "message": "Use the live demo or the standalone source. The text-only StackBlitz launcher cannot carry the GLBs."
+    }
+  ],
+  "excerpt": "src/explode.ts",
+  "files": [
+    "src/explode.ts",
+    "src/main.ts",
+    "src/style.css",
+    "src/models/01-basement.glb",
+    "src/models/02-ground-floor.glb",
+    "src/models/03-upper-floor.glb",
+    "src/models/04-attic.glb",
+    "src/models/05-roof.glb",
+    "test/explode.test.ts"
+  ]
+}

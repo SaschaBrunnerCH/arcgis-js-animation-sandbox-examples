@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="example-digest" content="standalone" />
+    <title>Explode a GLB building by floor</title>
+    <link rel="icon" href="data:;base64,=" />
+    <link rel="stylesheet" href="https://js.arcgis.com/5.2.9/@arcgis/core/assets/esri/themes/light/main.css" />
+  </head>
+  <body class="calcite-mode-light">
+    <calcite-shell>
+      <header class="masthead" slot="header">
+        <p>Rigid mesh transforms · 3D</p>
+        <h1>Explode a GLB building by floor</h1>
+      </header>
+      <main class="layout">
+        <arcgis-scene id="view" aria-label="Sustlihütte 3D scene">
+          <arcgis-navigation-toggle slot="top-left"></arcgis-navigation-toggle>
+          <arcgis-zoom slot="top-left"></arcgis-zoom>
+        </arcgis-scene>
+        <section class="panel" aria-labelledby="model-title">
+          <h2 id="model-title">Sustlihütte</h2>
+          <p>Five textured parts from basement to roof. Each higher part lifts farther while the basement stays put.</p>
+          <fieldset id="controls" disabled>
+            <legend>Floor separation</legend>
+            <div class="range-label">
+              <label for="progress">Assembled to exploded</label>
+              <output id="percentage" for="progress">0%</output>
+            </div>
+            <input id="progress" type="range" min="0" max="100" step="1" value="0" />
+            <div class="actions">
+              <button id="toggle" type="button">Explode</button>
+              <button id="reset" type="button">Reset</button>
+            </div>
+          </fieldset>
+          <p id="status" role="status">Loading five model parts…</p>
+          <p class="credits">Sustlihütte 3D model v30 · Sascha Brunner<br />Esri World Imagery and World Elevation</p>
+        </section>
+      </main>
+    </calcite-shell>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

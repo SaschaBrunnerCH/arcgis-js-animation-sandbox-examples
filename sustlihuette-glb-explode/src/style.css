@@ -1,0 +1,150 @@
+:root {
+  color-scheme: light;
+}
+
+html,
+body,
+calcite-shell,
+.layout {
+  block-size: 100%;
+  margin: 0;
+}
+
+body {
+  color: #233344;
+  background: #f5f8fa;
+  font: 15px/1.45 system-ui, sans-serif;
+}
+
+.masthead,
+.panel {
+  padding: clamp(14px, 2.4vw, 22px);
+  background: #fff;
+}
+
+.masthead {
+  border-block-end: 1px solid #dce5eb;
+}
+
+.masthead p,
+.masthead h1,
+.panel h2,
+.panel p {
+  margin: 0;
+}
+
+.masthead p {
+  color: #445b70;
+  font-size: 13px;
+}
+
+.masthead h1 {
+  font-size: clamp(20px, 3.4vw, 28px);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(235px, 29vw, 305px);
+}
+
+arcgis-scene {
+  display: block;
+  min-block-size: 0;
+  background: #eaf1f6;
+}
+
+.panel {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  overflow: auto;
+  border-inline-start: 1px solid #dce5eb;
+}
+
+.panel h2 {
+  font-size: 21px;
+}
+
+fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 10px 12px 12px;
+  border: 1px solid #dce5eb;
+  border-radius: 8px;
+}
+
+legend {
+  padding-inline: 5px;
+  font-weight: 650;
+}
+
+.range-label,
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.range-label {
+  font-size: 13px;
+}
+
+input[type="range"] {
+  display: block;
+  inline-size: 100%;
+  min-block-size: 32px;
+  margin: 2px 0 7px;
+  accent-color: #005e95;
+}
+
+button {
+  flex: 1;
+  min-block-size: 38px;
+  border: 1px solid #005e95;
+  border-radius: 6px;
+  background: #fff;
+  color: #005e95;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+#toggle {
+  background: #005e95;
+  color: #fff;
+}
+
+:is(button, input):focus-visible {
+  outline: 2px solid #005e95;
+  outline-offset: 3px;
+}
+
+#status,
+.credits {
+  color: #445b70;
+  font-size: 13px;
+}
+
+body[data-state="error"] #status {
+  color: #922b24;
+}
+
+@media (max-width: 650px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .panel {
+    gap: 7px;
+    max-block-size: 44dvh;
+    border-inline-start: 0;
+    border-block-start: 1px solid #dce5eb;
+  }
+}
