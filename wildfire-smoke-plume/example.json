@@ -20,5 +20,5 @@
     { "kind": "info", "title": "Experimental RenderNode API", "message": "Terrain can hide the smoke, and depth-sorted foreground puffs obscure puffs behind them. This is not a volumetric simulation." }
   ],
   "excerpt": "src/emitter.ts",
-  "files": ["src/main.ts", "src/emitter.ts", "src/plume-node.ts", "src/smoke-order.ts", "src/preset.ts", "src/style.css", "test/emitter.test.ts"]
+  "files": ["src/main.ts", "src/emitter.ts", "src/plume-node.ts", "src/smoke-order.ts", "src/preset.ts", "src/style.css", "src/example-theme.css", "test/emitter.test.ts"]
 }

@@ -8,42 +8,55 @@
     <title>Wildfire Smoke Plume</title>
     <link rel="icon" href="data:;base64,=" />
   </head>
-  <body>
-    <main>
-      <header>
+  <body class="demo-page">
+    <main class="demo-shell">
+      <header class="demo-heading">
+        <p class="demo-kicker">RenderNode · Sierra Nevada foothills</p>
         <h1>Wildfire Smoke Plume</h1>
-        <p>Watch flames rise at four fictional ignition points and along a broken fire line. Smoke from the line merges into a wall downwind.</p>
+        <p>Four ignition points and a broken fire line feed a wall of smoke downwind.</p>
         <p class="notice"><strong>Synthetic illustration.</strong> Not an active fire, smoke forecast, or alert.</p>
       </header>
-      <arcgis-scene id="view" viewing-mode="global" aria-label="Sierra Nevada foothills with four illustrative ignition points and a segmented fire line"></arcgis-scene>
-      <section class="controls" aria-label="Particle playback">
-        <button id="playback" type="button" disabled>Play</button>
-        <button id="reset" type="button" disabled>Reset</button>
-        <button id="night" type="button" aria-pressed="false" disabled>Night mode</button>
-        <p id="status" role="status">Loading the 3D scene…</p>
-        <div class="sliders">
-          <label for="wind-direction">Wind direction</label>
-          <input id="wind-direction" type="range" min="0" max="359" step="1" value="80"
-            aria-describedby="wind-help" disabled />
-          <span id="wind-bearing"></span>
-          <label for="wind-strength">Wind strength</label>
-          <input id="wind-strength" type="range" min="0" max="200" step="1" value="100"
-            aria-describedby="wind-help" disabled />
-          <span id="wind-percent"></span>
-          <p id="wind-help">Steer the point plumes and smoke wall, even while paused. At 0% the smoke still rises and spreads.</p>
-          <label for="flame-mode">Flame mode</label>
-          <select id="flame-mode" aria-describedby="flame-help" disabled>
-            <option value="rising">Rising</option>
-            <option value="low">Low flames</option>
-            <option value="gusts">Gusts</option>
-          </select>
-          <label for="flame-motion">Flame motion</label>
-          <input id="flame-motion" type="range" min="0" max="200" step="1" value="100"
-            aria-describedby="flame-help" disabled />
-          <span id="flame-percent"></span>
-          <p id="flame-help">Choose how the flames rise, then adjust their motion from steady to lively. Neither control changes the smoke.</p>
+      <arcgis-scene id="view" class="demo-view" viewing-mode="global" aria-label="Sierra Nevada foothills with four illustrative ignition points and a segmented fire line"></arcgis-scene>
+      <section class="demo-panel" aria-label="Particle playback">
+        <div class="playback">
+          <div class="actions">
+            <button id="playback" type="button" disabled>Play</button>
+            <button id="reset" type="button" disabled>Reset</button>
+            <button id="night" type="button" aria-pressed="false" disabled>Night mode</button>
+          </div>
+          <p id="status" class="demo-status" role="status">Loading the 3D scene…</p>
+        </div>
+        <div class="settings">
+          <div class="setting-group wind-settings">
+            <label for="wind-direction">Wind direction</label>
+            <input id="wind-direction" type="range" min="0" max="359" step="1" value="80"
+              aria-describedby="wind-help" disabled />
+            <output id="wind-bearing" for="wind-direction" aria-live="off"></output>
+            <label for="wind-strength">Wind strength</label>
+            <input id="wind-strength" type="range" min="0" max="200" step="1" value="100"
+              aria-describedby="wind-help" disabled />
+            <output id="wind-percent" for="wind-strength" aria-live="off"></output>
+            <p id="wind-help">Steer smoke even while paused. At 0%, smoke still rises and spreads.</p>
+          </div>
+          <div class="setting-group">
+            <label for="flame-mode">Flame mode</label>
+            <select id="flame-mode" aria-describedby="flame-help" disabled>
+              <option value="rising">Rising</option>
+              <option value="low">Low flames</option>
+              <option value="gusts">Gusts</option>
+            </select>
+            <label for="flame-motion">Flame motion</label>
+            <input id="flame-motion" type="range" min="0" max="200" step="1" value="100"
+              aria-describedby="flame-help" disabled />
+            <output id="flame-percent" for="flame-motion" aria-live="off"></output>
+            <p id="flame-help">Changes flames, not smoke.</p>
+          </div>
         </div>
       </section>
+      <footer class="demo-credit">
+        <a href="https://elevation3d.arcgis.com/arcgis/rest/services/WorldElevation3D/Terrain3D/ImageServer">Esri World Elevation</a>
+        · <a href="https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer">Esri World Imagery</a>
+      </footer>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
