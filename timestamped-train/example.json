@@ -26,6 +26,7 @@
   "files": [
     "src/main.ts",
     "src/style.css",
+    "src/example-theme.css",
     "src/observations.json",
     "src/timeline.ts",
     "test/timeline.test.ts",
