@@ -2,19 +2,15 @@ import "@esri/calcite-components/main.css";
 import "./style.css";
 import "@esri/calcite-components/components/calcite-shell";
 import "@arcgis/map-components/components/arcgis-scene";
-import ArcGISMap from "@arcgis/core/Map.js";
-import Camera from "@arcgis/core/Camera.js";
+import WebScene from "@arcgis/core/WebScene.js";
 import esriConfig from "@arcgis/core/config.js";
-import { watch, whenOnce } from "@arcgis/core/core/reactiveUtils.js";
-import Point from "@arcgis/core/geometry/Point.js";
-import { renderCoordinateTransformAt } from "@arcgis/core/views/3d/webgl.js";
-import Environment from "@arcgis/core/views/3d/environment/Environment.js";
+import { on, watch, whenOnce } from "@arcgis/core/core/reactiveUtils.js";
 import { buildGrid, paintDepth } from "./grid.ts";
 import {
   DEPTH_SCALE, DRY, NO_DATA, decodeFixture, formatTime, selectSample, updateDepth,
   type Fixture, type Mode, type Sample,
 } from "./playback.ts";
-import { makeSite, spatialReference } from "./terrain.ts";
+import { cropTarget, registerCrop, waterGeometry } from "./terrain.ts";
 import { WaterNode } from "./water-node.ts";
 
 esriConfig.request.useIdentity = false;
@@ -32,6 +28,7 @@ const status = document.querySelector<HTMLParagraphElement>("#status")!;
 const preference = matchMedia("(prefers-reduced-motion: reduce)");
 
 const modelSecondsPerSecond = 240;
+const sceneItem = "037cceb0e24440179dbd00846d2a8c4f";
 const defaultMode: Mode = "smooth";
 const lifetime = new AbortController();
 let animation: number | undefined;
@@ -61,13 +58,14 @@ async function setup(fixture: Fixture) {
   const grid = buildGrid(fixture);
   const drawDepth = paintDepth(canvas, fixture, grid);
   const centers = new Float32Array(fixture.domain.length);
-  const depths = new Float32Array(grid.positions.length / 3);
+  const depths = new Float32Array(grid.positions.length / 2);
   const last = fixture.seconds[fixture.seconds.length - 1];
   const options = { signal: lifetime.signal };
   let node: WaterNode | undefined;
+  let starting = "The public Esri WebScene did not load.";
   const timeout = window.setTimeout(
-    () => fail("The 3D scene did not finish starting. Check that WebGL2 hardware acceleration is enabled.", new Error("Scene startup timeout.")),
-    30_000,
+    () => fail(starting, new Error("Scene startup timeout.")),
+    45_000,
   );
   lifetime.signal.addEventListener("abort", () => window.clearTimeout(timeout), { once: true });
 
@@ -118,15 +116,30 @@ async function setup(fixture: Fixture) {
   scene.addEventListener("webglcontextlost", (error) => {
     fail("The 3D scene lost its WebGL context.", error);
   }, { ...options, capture: true });
-  const site = makeSite(grid, fixture);
-  scene.spatialReference = spatialReference;
-  scene.environment = new Environment({
-    background: { type: "color", color: [...NO_DATA, 1] },
-    starsEnabled: false,
-    atmosphereEnabled: false,
-    lighting: { type: "virtual" },
-  });
-  scene.map = new ArcGISMap({ ground: { layers: [], opacity: 0 }, layers: [site] });
+  const map = new WebScene({ portalItem: { id: sceneItem } });
+  let crop: Awaited<ReturnType<typeof registerCrop>>;
+  let target: Awaited<ReturnType<typeof cropTarget>>;
+  try {
+    await map.load(options);
+    starting = "Esri terrain did not load for the Berlin crop.";
+    await map.ground.loadAll();
+    starting = "The public Esri WebScene did not load.";
+    await map.loadAll();
+    const basemap = map.basemap?.baseLayers.find((layer) => layer.type === "vector-tile" && layer.visible);
+    const buildings = map.allLayers.find((layer) => layer.title === "OpenStreetMap 3D Buildings"
+      && layer.type === "scene" && layer.visible);
+    if (!basemap || !buildings) throw new Error("The Esri WebScene is missing its public basemap or buildings.");
+    lifetime.signal.throwIfAborted();
+    starting = "Esri terrain did not load for the Berlin crop.";
+    crop = await registerCrop(fixture, grid);
+    target = await cropTarget(map.ground, crop.extent, lifetime.signal);
+  } catch (error) {
+    fail(starting, error);
+    return;
+  }
+  lifetime.signal.throwIfAborted();
+  starting = "The 3D scene could not start. Check that WebGL2 hardware acceleration is enabled.";
+  scene.map = map;
   await scene.componentOnReady();
   lifetime.signal.throwIfAborted();
   const { view } = scene;
@@ -135,26 +148,63 @@ async function setup(fixture: Fixture) {
   }, { initial: true }));
   await view.when();
   lifetime.signal.throwIfAborted();
-  view.camera = new Camera({
-    position: new Point({ x: 68, y: -118, z: 88, spatialReference }),
-    heading: 330,
-    tilt: 60,
-    fov: 54,
-  });
-  await view.whenLayerView(site);
-  await whenOnce(() => !view.updating, options);
+  starting = "The public Esri scene layers could not be displayed.";
+  async function fitCrop() {
+    await view.goTo({ target, heading: 330, tilt: 60 }, { animate: false, signal: lifetime.signal });
+    const [width, height] = view.size;
+    const fill = Math.max(...target.map((point) => {
+      const screen = view.toScreen(point);
+      if (!screen) throw new Error("Could not frame the Berlin crop.");
+      return Math.max(Math.abs(2 * screen.x / width - 1), Math.abs(2 * screen.y / height - 1));
+    }));
+    const camera = view.camera.clone();
+    // The perspective slopes scale with tan(fov / 2); leave a margin around the actual crop.
+    camera.fov = 2 * Math.atan(Math.tan(camera.fov * Math.PI / 360) * fill / 0.86) * 180 / Math.PI;
+    view.camera = camera;
+    return { camera: view.camera.clone(), width, height };
+  }
+  let fitted: Awaited<ReturnType<typeof fitCrop>>;
+  try {
+    fitted = await fitCrop();
+    await Promise.all(map.allLayers.filter((layer) => layer.visible).map((layer) => view.whenLayerView(layer)));
+  } catch (error) {
+    fail(starting, error);
+    return;
+  }
+  starting = "The displayed Esri terrain did not become ready for the Berlin crop.";
+  await whenOnce(() => !view.updating && !view.groundView?.updating && !!view.groundView?.elevationSampler, options);
   lifetime.signal.throwIfAborted();
-  view.addHandles(watch(() => view.size, ([width, height]) => {
-    if (width <= 0 || height <= 0) return;
-    const diagonal = Math.hypot(width, height);
-    const halfAngle = Math.max(0.48 * diagonal / width, 0.32 * diagonal / height);
-    scene.cameraFov = Math.min(115, Math.atan(halfAngle) * 360 / Math.PI);
-  }, { initial: true }));
 
-  const origin = renderCoordinateTransformAt(view, [0, 0, 0], spatialReference, new Float64Array(16));
-  if (!origin) throw new Error("Could not register the water mesh in the local SceneView.");
+  const geometry = waterGeometry(view, crop.vertices, crop.extent);
+  if (!geometry.sample(view.groundView.elevationSampler!, true)) {
+    fail(starting, new Error("Displayed terrain is missing elevations within the crop."));
+    return;
+  }
+  let resample: number | undefined;
+  const refreshGround = () => {
+    if (resample !== undefined) return;
+    resample = requestAnimationFrame(() => {
+      resample = undefined;
+      try {
+        const sampler = view.groundView.elevationSampler;
+        if (sampler && geometry.sample(sampler)) node?.groundChanged();
+      } catch (error) {
+        fail("The displayed Esri terrain could not update the water surface.", error);
+      }
+    });
+  };
+  const followGround = on(() => view.groundView.elevationSampler, "changed", refreshGround);
+  const settledGround = watch(() => view.stationary && !view.groundView.updating, (settled) => {
+    if (settled) refreshGround();
+  });
+  lifetime.signal.addEventListener("abort", () => {
+    followGround.remove();
+    settledGround.remove();
+    if (resample !== undefined) cancelAnimationFrame(resample);
+  }, { once: true });
+  starting = "The WebGL2 water pass did not finish starting.";
   const syncMode = () => { (mode === "smooth" ? smooth : exact).checked = true; };
-  node = new WaterNode(view, origin, grid, depths, () => {
+  node = new WaterNode(view, geometry, grid.indices, depths, preference, () => {
     if (lifetime.signal.aborted) return;
     window.clearTimeout(timeout);
     syncMode();
@@ -162,7 +212,7 @@ async function setup(fixture: Fixture) {
     controls.disabled = false;
     present(0);
   }, (error) => fail("The WebGL2 water pass could not draw.", error));
-  node.requestRender();
+  node.redraw();
 
   function hold() {
     pause();
@@ -185,6 +235,15 @@ async function setup(fixture: Fixture) {
     mode = defaultMode;
     syncMode();
     present(0);
+    if (fitted.width === view.width && fitted.height === view.height) {
+      view.camera = fitted.camera.clone();
+      return;
+    }
+    void fitCrop().then((next) => {
+      fitted = next;
+    }).catch((error: unknown) => {
+      if (!(error instanceof Error && error.name === "AbortError")) fail("The Berlin camera could not be reset.", error);
+    });
   }, options);
   play.addEventListener("click", () => {
     if (animation !== undefined) return hold();

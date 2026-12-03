@@ -39,7 +39,7 @@
         </section>
         <div class="scenes">
           <figure>
-            <figcaption id="depth-caption"><strong>2D depth</strong> <span>Top-down · 104 × 80 m</span></figcaption>
+            <figcaption id="depth-caption"><strong>2D depth</strong> <span>Top-down · 624 × 480 m</span></figcaption>
             <div class="depth-panel">
               <canvas id="depth" role="img" aria-labelledby="depth-caption" aria-describedby="legend">
                 Top-down view of the modeled depth grid.
@@ -47,8 +47,8 @@
             </div>
           </figure>
           <figure>
-            <figcaption id="scene-caption"><strong>3D water surface</strong> <span>Illustrative buildings · 1:1 height</span></figcaption>
-            <arcgis-scene id="scene" viewing-mode="local" aria-labelledby="scene-caption"></arcgis-scene>
+            <figcaption id="scene-caption"><strong>3D water surface</strong> <span>Berlin · Depth above display ground</span></figcaption>
+            <arcgis-scene id="scene" viewing-mode="global" aria-labelledby="scene-caption"></arcgis-scene>
           </figure>
         </div>
         <div id="legend" class="legend" role="group" aria-label="Shared water depth legend">
@@ -61,8 +61,9 @@
         <p class="credits">Data: Xu et al., UrbanFloodCast v3,
           <a href="https://doi.org/10.5281/zenodo.15700880">DOI 10.5281/zenodo.15700880</a> ·
           <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
-          Depth and terrain cropped and repacked. No geographic placement.
-          Buildings are illustrative and are not part of the flood model.
+          Crop registration was independently fitted, not supplied by UrbanFloodCast.
+          <a href="https://www.arcgis.com/home/item.html?id=037cceb0e24440179dbd00846d2a8c4f">Esri and OpenStreetMap</a>
+          provide the scene context, not model inputs. Water heights are relative to the displayed ground.
           The 3D view uses the experimental ArcGIS RenderNode API.</p>
       </main>
     </calcite-shell>

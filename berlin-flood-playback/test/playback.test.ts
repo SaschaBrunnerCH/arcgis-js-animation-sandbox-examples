@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { before, test } from "node:test";
 import { buildGrid, paintDepth } from "../src/grid.ts";
 import { DRY, NO_DATA, decodeFixture, isWet, selectSample, updateDepth } from "../src/playback.ts";
+import { cropCoordinate } from "../src/registration.ts";
 
 type Provenance = { member: string; tiffSha256: string; cropSha256: string; values: string };
 const source: Parameters<typeof decodeFixture>[0] & {
@@ -12,6 +13,17 @@ const source: Parameters<typeof decodeFixture>[0] & {
 } = JSON.parse(readFileSync(new URL("../src/berlin-depth.json", import.meta.url), "utf8"));
 let fixture: Awaited<ReturnType<typeof decodeFixture>>;
 before(async () => { fixture = await decodeFixture(source); });
+
+test("crop edges and pixel centers use the fitted UTM registration and run south by row", () => {
+  const { width, height } = fixture;
+  assert.deepEqual(cropCoordinate(fixture, 0, 0), [393754, 5817577]);
+  assert.deepEqual(cropCoordinate(fixture, width, 0), [394378, 5817577]);
+  assert.deepEqual(cropCoordinate(fixture, 0, height), [393754, 5817097]);
+  assert.deepEqual(cropCoordinate(fixture, width, height), [394378, 5817097]);
+  const { positions } = buildGrid(fixture);
+  assert.deepEqual(cropCoordinate(fixture, positions[0], positions[1]), [393757, 5817574]);
+  assert.deepEqual(cropCoordinate(fixture, positions[2 * width], positions[2 * width + 1]), [393757, 5817568]);
+});
 
 test("the 25 planes and matching DEM preserve the original crop and finite domain", () => {
   const { domain, frames, terrain } = fixture;
@@ -81,7 +93,7 @@ test("between saved times Exact holds and Smooth moves the shoreline without fil
   assert.ok(Number.isNaN(exact[8]) && Number.isNaN(smooth[8]));
 
   const grid = buildGrid(fixture);
-  const vertices = new Float32Array(grid.positions.length / 3);
+  const vertices = new Float32Array(grid.positions.length / 2);
   grid.vertexDepth(smooth, vertices);
   const center = grid.triangle(1, 0.5, 0.5)!;
   assert.equal(vertices[center.a] * center.wa + vertices[center.b] * center.wb + vertices[center.c] * center.wc, smooth[1]);
@@ -94,7 +106,7 @@ test("between saved times Exact holds and Smooth moves the shoreline without fil
 test("diagonal cells across NoData cannot wet each other, but edge-connected corners remain shared", () => {
   const grid = buildGrid(fixture);
   const frame = fixture.frames[fixture.seconds.indexOf(3600)];
-  const vertices = new Float32Array(grid.positions.length / 3);
+  const vertices = new Float32Array(grid.positions.length / 2);
   grid.vertexDepth(frame, vertices);
   const index = (row: number, col: number) => row * fixture.width + col;
   const depthAt = (row: number, col: number, x: number, y: number) => {
@@ -125,7 +137,7 @@ test("the 2D painter makes the rising shoreline visible but never colors outside
   const grid = buildGrid(fixture);
   const draw = paintDepth(canvas as unknown as HTMLCanvasElement, fixture, grid);
   const depths = new Float32Array(fixture.domain.length);
-  const vertices = new Float32Array(grid.positions.length / 3);
+  const vertices = new Float32Array(grid.positions.length / 2);
   const centerPixel = (column: number) => {
     const size = canvas.width / fixture.width;
     const i = (Math.floor(size / 2) * canvas.width + column * size + Math.floor(size / 2)) * 4;

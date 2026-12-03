@@ -2,17 +2,17 @@ import { subclass } from "@arcgis/core/core/accessorSupport/decorators.js";
 import type SceneView from "@arcgis/core/views/SceneView.js";
 import type ManagedFBO from "@arcgis/core/views/3d/webgl/ManagedFBO.js";
 import RenderNode from "@arcgis/core/views/3d/webgl/RenderNode.js";
-import type { Grid } from "./grid.ts";
 import { DEPTH_SCALE, WET_METERS } from "./playback.ts";
 
 const vertex = `#version 300 es
   layout(location = 0) in vec3 terrain;
   layout(location = 1) in float depth;
+  layout(location = 2) in vec3 up;
   uniform mat4 viewFromLocal;
   uniform mat4 projection;
   out float waterDepth;
   void main() {
-    gl_Position = projection * viewFromLocal * vec4(terrain.xy, terrain.z + depth, 1.);
+    gl_Position = projection * viewFromLocal * vec4(terrain + up * depth, 1.);
     waterDepth = depth;
   }`;
 
@@ -39,15 +39,18 @@ function checkDraw(gl: WebGL2RenderingContext) {
   if (error !== gl.NO_ERROR) throw new Error(`Flood water pass failed (WebGL 0x${error.toString(16)}).`);
 }
 
-function createResources(gl: WebGL2RenderingContext, grid: Grid, depths: Float32Array) {
+type WaterGeometry = { origin: Float64Array; surface: Float32Array; up: Float32Array };
+
+function createResources(gl: WebGL2RenderingContext, geometry: WaterGeometry, depths: Float32Array, indices: Uint16Array) {
   const program = gl.createProgram();
   const vao = gl.createVertexArray();
   const xyz = gl.createBuffer();
   const depth = gl.createBuffer();
+  const up = gl.createBuffer();
   const elements = gl.createBuffer();
   const shaders: WebGLShader[] = [];
   try {
-    if (!program || !vao || !xyz || !depth || !elements) throw new Error("Could not allocate the water mesh.");
+    if (!program || !vao || !xyz || !depth || !up || !elements) throw new Error("Could not allocate the water mesh.");
     for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
       const shader = gl.createShader(type);
       if (!shader) throw new Error("Could not allocate a water shader.");
@@ -62,17 +65,21 @@ function createResources(gl: WebGL2RenderingContext, grid: Grid, depths: Float32
 
     gl.bindVertexArray(vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, xyz);
-    gl.bufferData(gl.ARRAY_BUFFER, Float32Array.from(grid.positions), gl.STATIC_DRAW);
+    gl.bufferData(gl.ARRAY_BUFFER, geometry.surface, gl.DYNAMIC_DRAW);
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
     gl.bindBuffer(gl.ARRAY_BUFFER, depth);
     gl.bufferData(gl.ARRAY_BUFFER, depths, gl.DYNAMIC_DRAW);
     gl.enableVertexAttribArray(1);
     gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, up);
+    gl.bufferData(gl.ARRAY_BUFFER, geometry.up, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 0, 0);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, elements);
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, grid.indices, gl.STATIC_DRAW);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
     return {
-      program, vao, xyz, depth, elements,
+      program, vao, xyz, depth, up, elements,
       local: gl.getUniformLocation(program, "viewFromLocal"),
       projection: gl.getUniformLocation(program, "projection"),
     };
@@ -81,6 +88,7 @@ function createResources(gl: WebGL2RenderingContext, grid: Grid, depths: Float32
     gl.deleteVertexArray(vao);
     gl.deleteBuffer(xyz);
     gl.deleteBuffer(depth);
+    gl.deleteBuffer(up);
     gl.deleteBuffer(elements);
     throw error;
   } finally {
@@ -93,15 +101,17 @@ export class WaterNode extends RenderNode {
   private readonly viewFromLocal = new Float32Array(16);
   private readonly projection = new Float32Array(16);
   private resources?: ReturnType<typeof createResources>;
-  private dirty = false;
+  private depthDirty = false;
+  private groundDirty = false;
   private painted = false;
   private failed = false;
 
   constructor(
     view: SceneView,
-    private readonly renderFromLocal: Float64Array,
-    private readonly grid: Grid,
+    private readonly geometry: WaterGeometry,
+    private readonly indices: Uint16Array,
     private readonly depths: Float32Array,
+    private readonly reducedMotion: MediaQueryList,
     private readonly onReady: () => void,
     private readonly onError: (error: unknown) => void,
   ) {
@@ -109,8 +119,22 @@ export class WaterNode extends RenderNode {
   }
 
   depthChanged() {
-    this.dirty = true;
-    this.requestRender();
+    this.depthDirty = true;
+    this.redraw();
+  }
+
+  groundChanged() {
+    this.groundDirty = true;
+    this.redraw();
+  }
+
+  redraw() {
+    if (this.reducedMotion.matches) {
+      // SDK 5.2.9 suppresses animation-driven requests in reduced motion; mode 1 requests a static redraw.
+      Reflect.apply(this.requestRender, this, [1]);
+    } else {
+      this.requestRender();
+    }
   }
 
   protected override render(inputs: ManagedFBO[]): ManagedFBO | undefined {
@@ -121,15 +145,14 @@ export class WaterNode extends RenderNode {
       this.resetWebGLState();
       const target = this.bindRenderTarget();
       if (!target.getAttachment(gl.DEPTH_STENCIL_ATTACHMENT)) throw new Error("No SceneView depth buffer for flood water.");
-      const resources = this.resources ??= createResources(gl, this.grid, this.depths);
+      const resources = this.resources ??= createResources(gl, this.geometry, this.depths, this.indices);
       const view = this.camera.viewMatrix;
-      const local = this.renderFromLocal;
+      const origin = this.geometry.origin;
       // Compose in double precision before sending the camera-relative transform to WebGL.
-      for (let column = 0; column < 16; column += 4) {
-        for (let row = 0; row < 4; row++) {
-          this.viewFromLocal[column + row] = view[row] * local[column] + view[4 + row] * local[column + 1]
-            + view[8 + row] * local[column + 2] + view[12 + row] * local[column + 3];
-        }
+      this.viewFromLocal.set(view);
+      for (let row = 0; row < 4; row++) {
+        this.viewFromLocal[12 + row] = view[row] * origin[0] + view[4 + row] * origin[1]
+          + view[8 + row] * origin[2] + view[12 + row];
       }
       this.projection.set(this.camera.projectionMatrix);
       gl.drawBuffers([gl.COLOR_ATTACHMENT0]);
@@ -140,14 +163,19 @@ export class WaterNode extends RenderNode {
       gl.disable(gl.BLEND);
       gl.useProgram(resources.program);
       gl.bindVertexArray(resources.vao);
-      if (this.dirty) {
+      if (this.depthDirty) {
         gl.bindBuffer(gl.ARRAY_BUFFER, resources.depth);
         gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.depths);
-        this.dirty = false;
+        this.depthDirty = false;
+      }
+      if (this.groundDirty) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, resources.xyz);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.geometry.surface);
+        this.groundDirty = false;
       }
       gl.uniformMatrix4fv(resources.local, false, this.viewFromLocal);
       gl.uniformMatrix4fv(resources.projection, false, this.projection);
-      gl.drawElements(gl.TRIANGLES, this.grid.indices.length, gl.UNSIGNED_SHORT, 0);
+      gl.drawElements(gl.TRIANGLES, this.indices.length, gl.UNSIGNED_SHORT, 0);
       checkDraw(gl);
       if (!this.painted) {
         this.painted = true;
@@ -173,6 +201,7 @@ export class WaterNode extends RenderNode {
     gl.deleteVertexArray(resources.vao);
     gl.deleteBuffer(resources.xyz);
     gl.deleteBuffer(resources.depth);
+    gl.deleteBuffer(resources.up);
     gl.deleteBuffer(resources.elements);
     this.resources = undefined;
   }

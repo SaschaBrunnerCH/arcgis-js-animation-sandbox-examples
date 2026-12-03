@@ -2,20 +2,19 @@ import { DEPTH_SCALE, DRY, NO_DATA, isWet, type Fixture } from "./playback.ts";
 
 type Triangle = { a: number; b: number; c: number; wa: number; wb: number; wc: number };
 
-export function buildGrid({ width, height, domain, terrain }: Fixture) {
+export function buildGrid({ width, height, domain }: Fixture) {
   const count = width * height;
   const corners = (width + 1) * (height + 1);
-  const positions = new Float64Array((count + corners) * 3);
+  const positions = new Float64Array((count + corners) * 2);
   const cells = new Uint16Array(count * 5);
   const contributors = new Int32Array(corners * 4).fill(-1);
   const splitCorners = new Map<number, { vertex: number; source: number }>();
   const splitPositions: number[] = [];
   const indices: number[] = [];
-  const baseElevation = terrain.reduce((lowest, z) => Number.isFinite(z) ? Math.min(lowest, z) : lowest, Infinity);
   const sourceIndex = (x: number, y: number) => y * width + x;
   const cornerIndex = (x: number, y: number) => count + y * (width + 1) + x;
-  const place = (i: number, x: number, y: number, elevation: number) => {
-    positions.set([x - width / 2, height / 2 - y, elevation], i * 3);
+  const place = (i: number, x: number, y: number) => {
+    positions.set([x, y], i * 2);
   };
 
   for (let y = 0; y <= height; y++) {
@@ -23,14 +22,12 @@ export function buildGrid({ width, height, domain, terrain }: Fixture) {
       const vertex = cornerIndex(x, y);
       const offset = (vertex - count) * 4;
       let n = 0;
-      let sum = 0;
       for (let row = y - 1; row <= y; row++) {
         for (let col = x - 1; col <= x; col++) {
           if (col < 0 || col >= width || row < 0 || row >= height) continue;
           const i = sourceIndex(col, row);
           if (!domain[i]) continue;
           contributors[offset + n++] = i;
-          sum += terrain[i];
         }
       }
       const first = contributors[offset];
@@ -38,20 +35,18 @@ export function buildGrid({ width, height, domain, terrain }: Fixture) {
       // Two valid diagonal cells with neither edge neighbor must not share a vertex.
       if (n === 2 && first % width !== second % width && Math.floor(first / width) !== Math.floor(second / width)) {
         splitCorners.set(vertex, { vertex: count + corners + splitCorners.size, source: second });
-        splitPositions.push(x - width / 2, height / 2 - y, terrain[second] - baseElevation);
+        splitPositions.push(x, y);
         contributors[offset + 1] = -1;
-        n = 1;
-        sum = terrain[first];
       }
-      place(vertex, x, y, n ? sum / n - baseElevation : 0);
+      place(vertex, x, y);
     }
   }
 
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const i = sourceIndex(x, y);
+      place(i, x + 0.5, y + 0.5);
       if (!domain[i]) continue;
-      place(i, x + 0.5, y + 0.5, terrain[i] - baseElevation);
       const ring = [cornerIndex(x, y), cornerIndex(x + 1, y), cornerIndex(x + 1, y + 1), cornerIndex(x, y + 1)]
         .map((vertex) => {
           const split = splitCorners.get(vertex);

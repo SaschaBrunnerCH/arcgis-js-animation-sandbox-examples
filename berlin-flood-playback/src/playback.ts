@@ -1,3 +1,5 @@
+import { registration } from "./registration.ts";
+
 export type Mode = "exact" | "smooth";
 export type Sample = { before: number; after: number; mix: number };
 
@@ -16,6 +18,8 @@ type EncodedFixture = {
 export type Fixture = {
   width: number;
   height: number;
+  rowStart: number;
+  columnStart: number;
   domain: Uint8Array;
   terrain: Float32Array;
   seconds: number[];
@@ -39,7 +43,7 @@ function decodeBase64(text: string) {
 export async function decodeFixture(source: EncodedFixture): Promise<Fixture> {
   const { width, height, rowStart, columnStart, sourceWidth, sourceHeight, cellSizeMeters } = source.grid;
   if (source.schemaVersion !== 1 || width !== 104 || height !== 80 || rowStart !== 312 || columnStart !== 344
-    || sourceWidth !== 535 || sourceHeight !== 454 || cellSizeMeters !== 1 || source.frames.length !== 25) {
+    || sourceWidth !== 535 || sourceHeight !== 454 || cellSizeMeters !== registration.cellSizeMeters || source.frames.length !== 25) {
     throw new Error("Unexpected Berlin I grid or frame count.");
   }
   const count = width * height;
@@ -72,7 +76,7 @@ export async function decodeFixture(source: EncodedFixture): Promise<Fixture> {
     return elapsedSeconds;
   });
   const [terrain, ...frames] = await Promise.all([plane(source.terrain), ...source.frames.map((f) => plane(f, true))]);
-  return { width, height, domain, terrain, seconds, frames };
+  return { width, height, rowStart, columnStart, domain, terrain, seconds, frames };
 }
 
 // excerpt:start

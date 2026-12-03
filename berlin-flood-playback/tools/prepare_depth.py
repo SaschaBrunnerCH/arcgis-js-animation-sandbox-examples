@@ -78,7 +78,7 @@ def prepare(output):
             "modifications": "Cropped matching DEM and 25 depth planes and repacked original float32 values",
         },
         "grid": {"width": WIDTH, "height": HEIGHT, "rowStart": ROW, "columnStart": COL,
-                 "sourceWidth": 535, "sourceHeight": 454, "cellSizeMeters": 1},
+                 "sourceWidth": 535, "sourceHeight": 454, "cellSizeMeters": 6},
         "encoding": "base64 / little-endian float32 row-major / NaN outside domain",
         "domain": encode(domain.astype("uint8").tobytes()),
         "terrain": dem,
