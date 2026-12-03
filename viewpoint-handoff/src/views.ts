@@ -33,6 +33,7 @@ async function openMap(mount: Mount, signal: AbortSignal): Promise<BookmarkView>
   await import("@arcgis/map-components/components/arcgis-map");
   signal.throwIfAborted();
   const element = document.createElement("arcgis-map");
+  element.hideAttribution = true;
   element.map = new ArcGISMap({ basemap: tiles("World_Topo_Map") });
   element.center = new Point({ longitude: bookmarks.overview.longitude, latitude: bookmarks.overview.latitude });
   element.scale = bookmarks.overview.mapScale;
@@ -64,6 +65,7 @@ async function openScene(mount: Mount, signal: AbortSignal): Promise<BookmarkVie
   ]);
   signal.throwIfAborted();
   const element = document.createElement("arcgis-scene");
+  element.hideAttribution = true;
   const mesh = new IntegratedMesh3DTilesLayer({ portalItem: { id: meshId } });
   element.map = new ArcGISMap({ basemap: tiles("World_Imagery"), ground: "world-elevation", layers: [mesh] });
   element.viewingMode = "global";

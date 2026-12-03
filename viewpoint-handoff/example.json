@@ -17,5 +17,5 @@
   },
   "notices": [{ "kind": "info", "title": "Authored match", "message": "This example preserves a known landmark; it does not convert an arbitrary 2D view into a matching 3D camera." }],
   "excerpt": "src/jump.ts",
-  "files": ["src/main.ts", "src/configuration.ts", "src/demo-config.ts", "src/bookmarks.ts", "src/views.ts", "src/jump.ts", "src/effect-player.ts", "src/presets.ts", "src/style.css"]
+  "files": ["src/main.ts", "src/configuration.ts", "src/demo-config.ts", "src/bookmarks.ts", "src/views.ts", "src/jump.ts", "src/effect-player.ts", "src/presets.ts", "src/style.css", "src/example-theme.css"]
 }
