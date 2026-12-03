@@ -8,44 +8,39 @@
     <link rel="icon" href="data:;base64,=" />
     <title>Read a wind field in 3D</title>
   </head>
-  <body>
-    <calcite-shell>
-      <main>
-        <header>
-          <p class="eyebrow">Monthly climate averages · 3D scene</p>
-          <h1>Read a wind field in 3D</h1>
-          <p>Compare January and July at one pressure level. Moving trails follow streamlines in a fixed wind field; they don’t track parcels of air.</p>
-        </header>
-        <figure>
-          <figcaption>
-            <strong class="january-caption">January <small>left</small></strong>
-            <span id="pressure">175 hPa</span>
-            <strong class="july-caption">July <small>right</small></strong>
-          </figcaption>
-          <p id="instructions">Drag either side to explore the globe. Drag the divider or use its arrow keys to compare; Home and End reveal a full month.</p>
-          <p id="fallback-instructions" role="status" hidden></p>
-          <div id="view">
-            <arcgis-scene id="july"></arcgis-scene>
-            <div id="january-mask" aria-hidden="true" inert>
-              <arcgis-scene id="january"></arcgis-scene>
-            </div>
-            <div class="seam" aria-hidden="true"></div>
-            <div id="divider">
-              <input id="swipe" type="range" min="0" max="100" step="1" value="50"
-                aria-label="Wind comparison divider" aria-valuetext="50% January on the left, 50% July on the right" />
-              <span aria-hidden="true">‹</span><span aria-hidden="true">›</span>
-            </div>
-            <div id="view-wait" aria-hidden="true">Opening the 3D scenes…</div>
+  <body class="demo-page">
+    <main class="demo-shell">
+      <header class="demo-heading">
+        <p class="demo-kicker">Monthly climate averages · 3D scene</p>
+        <h1>Read a wind field in 3D</h1>
+        <p>Compare January and July at one pressure level. Moving trails follow streamlines in a fixed wind field; they don’t track parcels of air.</p>
+      </header>
+      <figure>
+        <figcaption>
+          <strong class="january-caption">January <small>left</small></strong>
+          <span id="pressure">175 hPa</span>
+          <strong class="july-caption">July <small>right</small></strong>
+        </figcaption>
+        <p id="instructions">Drag either side to explore the globe. Drag the divider or use its arrow keys to compare; Home and End reveal a full month.</p>
+        <p id="fallback-instructions" role="status" hidden></p>
+        <div id="view" class="demo-view">
+          <arcgis-scene id="july"></arcgis-scene>
+          <div id="january-mask" aria-hidden="true" inert>
+            <arcgis-scene id="january"></arcgis-scene>
           </div>
-        </figure>
-        <p class="credits">
-          <a href="https://www.arcgis.com/home/item.html?id=3de721e9c4d84e72ac65c761f7d47668">Wind data</a>:
-          Copernicus, ECMWF and Esri · Basemap: Esri, HERE, Garmin,
-          <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> and the GIS user community
-        </p>
+          <div class="seam" aria-hidden="true"></div>
+          <div id="divider">
+            <input id="swipe" type="range" min="0" max="100" step="1" value="50"
+              aria-label="Wind comparison divider" aria-valuetext="50% January on the left, 50% July on the right" />
+            <span aria-hidden="true">‹</span><span aria-hidden="true">›</span>
+          </div>
+          <div id="view-wait" aria-hidden="true">Opening the 3D scenes…</div>
+        </div>
+      </figure>
+      <section class="demo-panel" aria-label="Wind comparison details">
         <div class="statuses">
-          <p id="status-january" role="status">January: Opening the 3D scene…</p>
-          <p id="status-july" role="status">July: Opening the 3D scene…</p>
+          <p id="status-january" class="demo-status" role="status">January: Opening the 3D scene…</p>
+          <p id="status-july" class="demo-status" role="status">July: Opening the 3D scene…</p>
         </div>
         <div class="notes">
           <section aria-labelledby="speed-title">
@@ -54,8 +49,13 @@
           </section>
           <p>The <strong id="offset">8,000 m</strong> offset places the wind layer above the globe for display. It is not the altitude of the 175 hPa pressure surface.</p>
         </div>
-      </main>
-    </calcite-shell>
+      </section>
+      <footer class="demo-credit">
+        <a href="https://www.arcgis.com/home/item.html?id=3de721e9c4d84e72ac65c761f7d47668">Wind data</a>:
+        Copernicus, ECMWF and Esri · Basemap: Esri, HERE, Garmin,
+        <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> and the GIS user community
+      </footer>
+    </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
