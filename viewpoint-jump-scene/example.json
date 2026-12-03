@@ -17,5 +17,5 @@
   },
   "notices": [{ "kind": "info", "title": "Mesh loading", "message": "The scene uses a live public 3D tiles service; initial loads and quality depend on the connection." }],
   "excerpt": "src/jump.ts",
-  "files": ["src/main.ts", "src/configuration.ts", "src/demo-config.ts", "src/bookmarks.ts", "src/views.ts", "src/jump.ts", "src/effect-player.ts", "src/presets.ts", "src/style.css"]
+  "files": ["src/main.ts", "src/configuration.ts", "src/demo-config.ts", "src/bookmarks.ts", "src/views.ts", "src/jump.ts", "src/effect-player.ts", "src/presets.ts", "src/style.css", "src/example-theme.css"]
 }
