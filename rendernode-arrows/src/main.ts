@@ -45,6 +45,20 @@ let playing = false;
 
 async function prepare() {
   await viewElement.viewOnReady();
+  // The scene's attribution is in its shadow root; keep the SDK credits and allow them to wrap.
+  const sceneRoot = viewElement.shadowRoot;
+  if (sceneRoot) {
+    const attributionStyle = new CSSStyleSheet();
+    attributionStyle.replaceSync(`
+      .esri-attribution__sources { white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.5; }
+      @media (max-width: 32rem) {
+        .esri-attribution { flex-wrap: wrap; }
+        .esri-attribution__sources { box-sizing: border-box; flex-basis: 100%; padding-inline: .5rem; }
+        .esri-attribution__powered-by { margin-inline-start: auto; padding-inline: .5rem; }
+      }
+    `);
+    sceneRoot.adoptedStyleSheets = [...sceneRoot.adoptedStyleSheets, attributionStyle];
+  }
   const { environment } = viewElement;
   environment.atmosphereEnabled = false;
   environment.starsEnabled = false;
