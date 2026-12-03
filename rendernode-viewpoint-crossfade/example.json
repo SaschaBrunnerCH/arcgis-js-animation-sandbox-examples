@@ -1,0 +1,36 @@
+{
+  "id": "rendernode-viewpoint-crossfade",
+  "title": "GPU Viewpoint Transitions",
+  "summary": "Choose an effect and duration, then play the comparison between two Utrecht viewpoints inside the SceneView render graph.",
+  "location": "Utrecht, Netherlands",
+  "view": "3d",
+  "technique": "rendernode",
+  "useCase": "transition-viewpoints",
+  "dataType": "viewpoints",
+  "motion": "The outgoing view stays still while the destination loads. Crossfade blends to the new camera; other presets reveal it in moving tiles, blurred zooms, streaks or glitch blocks. Cut and reduced motion skip the effect.",
+  "avoidWhen": "Use a guided camera path to show the route, or a screenshot overlay if you need MapView or cannot use the experimental SceneView render API.",
+  "understand": {
+    "why": "An experimental RenderNode holds the previous frame on the same GPU context and mixes it with the live scene, without a second surface or reading pixels back.",
+    "data": "Two bookmarks over the public Utrecht integrated mesh: Domplein and Park Lepelenburg. Imagery, terrain and mesh are loaded remotely.",
+    "time": "The selected 0.25–2 s duration (default 0.80 s) measures the effect, not destination loading. If the scene takes too long to settle, the hold releases to show the live view.",
+    "change": "Start at Domplein. Set Effect and Duration, then press Play to alternate with Park Lepelenburg. Edit src/bookmarks.ts to compare different views and src/gpu-effects.ts for GPU effect implementations."
+  },
+  "notices": [
+    { "kind": "warning", "title": "Experimental SceneView API", "message": "RenderNode can change between ArcGIS SDK releases; this example is pinned to 5.2.9." },
+    { "kind": "warning", "title": "Opt-in glitch presets", "message": "Glitch effects can flicker. JPEG Glitch is a GPU lookalike, not JPEG encoding. Reduced motion skips effects." },
+    { "kind": "info", "title": "Live Utrecht mesh", "message": "The demo streams 3D tiles, imagery and terrain. A transition hides part of the wait; it does not speed up loading." }
+  ],
+  "excerpt": "src/jump.ts",
+  "files": [
+    "src/bookmarks.ts",
+    "src/effect-picker.ts",
+    "src/effect-thumbnails.json",
+    "src/gpu-effects.ts",
+    "src/jump.test.ts",
+    "src/jump.ts",
+    "src/main.ts",
+    "src/presets.ts",
+    "src/style.css",
+    "src/transition-node.ts"
+  ]
+}
