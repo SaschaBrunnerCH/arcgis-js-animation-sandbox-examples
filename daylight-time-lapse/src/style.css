@@ -85,3 +85,12 @@ figcaption p { margin: 0; }
 figcaption p + p { margin-block-start: .25rem; }
 
 figure:has(#scene[data-state="unavailable"]) #status { color: #912f24; }
+
+@media (max-width: 22rem) {
+  .demo-shell { gap: .5rem; padding-inline: .5rem; }
+  .demo-panel { padding: .5rem; }
+  .controls { gap: .375rem; }
+  .actions { column-gap: .25rem; }
+  .demo-heading p:not(.demo-kicker), .demo-credit, .demo-status { line-height: 1.35; }
+  .demo-heading p:not(.demo-kicker) { font-size: .875rem; }
+}
