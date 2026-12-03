@@ -9,7 +9,7 @@
   "dataType": "glb-model",
   "understand": {
     "why": "Rigid offsets expose the interior of a building without changing any vertices or moving the camera.",
-    "data": "Five textured floor and roof GLBs from Sustlihütte model v30 share one geographic anchor and one metre-based model origin.",
+    "data": "Five textured floor and roof GLBs from the Sustlihütte model share one geographic anchor and one metre-based model origin.",
     "time": "An illustrative 1.5-second transition moves from rest to five metres of extra separation per level. Scrub or reverse from the current pose.",
     "change": "Export each rigid part with the same origin. Change the part order and spacing to tune how the floors separate."
   },
