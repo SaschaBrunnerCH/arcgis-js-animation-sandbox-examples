@@ -31,6 +31,7 @@
   "files": [
     "src/main.ts",
     "src/style.css",
+    "src/example-theme.css",
     "src/lighting.ts",
     "src/site.ts",
     "src/brest-buildings.json",

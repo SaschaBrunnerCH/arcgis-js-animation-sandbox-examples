@@ -8,28 +8,25 @@
     <link rel="icon" href="data:;base64,=" />
     <link rel="stylesheet" href="https://js.arcgis.com/5.2.9/@arcgis/core/assets/esri/themes/light/main.css" />
   </head>
-  <body class="calcite-mode-light">
-    <calcite-shell>
-      <calcite-navigation slot="header">
-        <calcite-navigation-logo
-          heading="A day in Brest"
-          heading-level="1"
-          slot="logo"
-        ></calcite-navigation-logo>
-      </calcite-navigation>
-      <main>
-        <p class="intro">Place de la Liberté, France · Watch the square and surrounding streets move into and out of building shadow.</p>
-        <figure aria-labelledby="scene-label">
-          <div class="scene-frame">
-            <arcgis-scene id="scene" data-state="loading" inert>
-              <arcgis-zoom slot="top-right"></arcgis-zoom>
-              <arcgis-home slot="top-right"></arcgis-home>
-            </arcgis-scene>
-            <div class="scene-badges">
-              <span id="scene-label">Place de la Liberté · IGN building footprints</span>
-            </div>
+  <body class="demo-page">
+    <main class="demo-shell">
+      <header class="demo-heading">
+        <p class="demo-kicker">Place de la Liberté, Brest, France</p>
+        <h1>A day in Brest</h1>
+        <p>Watch the square and surrounding streets move into and out of building shadow.</p>
+      </header>
+      <figure aria-labelledby="scene-label">
+        <div class="scene-frame demo-view">
+          <arcgis-scene id="scene" data-state="loading" inert>
+            <arcgis-zoom slot="top-right"></arcgis-zoom>
+            <arcgis-home slot="top-right"></arcgis-home>
+          </arcgis-scene>
+          <div class="scene-badges">
+            <span id="scene-label">Place de la Liberté · IGN building footprints</span>
           </div>
-          <section aria-label="Daylight controls">
+        </div>
+        <section class="demo-panel" aria-label="Daylight controls">
+          <div class="controls">
             <div class="clock">
               <div class="clock-heading">
                 <label id="day" for="time">21 June 2026</label>
@@ -53,15 +50,15 @@
               <button type="button" data-preset="noon" aria-pressed="false" disabled>Noon</button>
               <button type="button" data-preset="evening" aria-pressed="false" disabled>Evening</button>
             </div>
-          </section>
-          <figcaption>
-            <p id="status" role="status">Loading 3D scene…</p>
-            <p>Explore the scene while the sun moves, or use Home to return to the opening view. Noon is near local solar noon (12:30 UTC). Real footprints and reported heights are extruded on flat ground; roofs and terrain are not modeled. Illustrative sunlight, not a solar measurement.</p>
-            <p>Buildings: <a href="https://www.data.gouv.fr/datasets/bd-topo-r">IGN BD TOPO®</a> · <a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/">Licence Ouverte 2.0</a>.</p>
-          </figcaption>
-        </figure>
-      </main>
-    </calcite-shell>
+          </div>
+          <p id="status" class="demo-status" role="status">Loading 3D scene…</p>
+        </section>
+        <figcaption class="demo-credit">
+          <p>Explore the scene while the sun moves, or use Home to return to the opening view. Noon is near local solar noon (12:30 UTC). Real footprints and reported heights are extruded on flat ground; roofs and terrain are not modeled. Illustrative sunlight, not a solar measurement.</p>
+          <p>Buildings: <a href="https://www.data.gouv.fr/datasets/bd-topo-r">IGN BD TOPO®</a> · <a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/">Licence Ouverte 2.0</a>.</p>
+        </figcaption>
+      </figure>
+    </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
