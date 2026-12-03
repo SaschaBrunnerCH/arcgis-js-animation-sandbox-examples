@@ -30,6 +30,7 @@
   "excerpt": "src/overlay.ts",
   "files": [
     "src/config.ts",
+    "src/example-theme.css",
     "src/main.ts",
     "src/observed-dense-outline.json",
     "src/overlay.ts",
