@@ -25,6 +25,7 @@
     "src/bookmarks.ts",
     "src/effect-picker.ts",
     "src/effect-thumbnails.json",
+    "src/example-theme.css",
     "src/gpu-effects.ts",
     "src/jump.test.ts",
     "src/jump.ts",

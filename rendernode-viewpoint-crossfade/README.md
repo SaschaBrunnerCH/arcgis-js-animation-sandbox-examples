@@ -40,6 +40,11 @@ services. Try Play with Crossfade, switch to another preset, then Play again
 to return to Domplein. Pan or zoom, then use Play to resume
 the comparison. Turn on reduced motion and Play again for a direct cut.
 
+The layout uses the collection's [light theme](../shared/example-theme.css).
+Keep the local `src/example-theme.css` copy byte-identical so the example also
+runs on its own and in the catalog editor. The footer shows the full live
+Esri and contributor attribution instead of repeating it over the scene.
+
 ## How it works
 
 The RenderNode retains the outgoing `final-color` framebuffer, then the
