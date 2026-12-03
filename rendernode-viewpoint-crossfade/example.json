@@ -1,0 +1,34 @@
+{
+  "id": "rendernode-viewpoint-crossfade",
+  "title": "GPU Viewpoint Transitions",
+  "summary": "Hold a Utrecht SceneView frame, cut to a bookmark, and reveal the new view with 17 choices inside the render graph.",
+  "location": "Utrecht, Netherlands",
+  "view": "3d",
+  "technique": "rendernode",
+  "useCase": "transition-viewpoints",
+  "dataType": "viewpoints",
+  "motion": "The outgoing view stays still while the destination loads. Crossfade blends to the new camera; other presets reveal it in moving tiles, blurred zooms, streaks or glitch blocks. Cut and reduced motion skip the effect.",
+  "avoidWhen": "Use a guided camera path to show the route, or a screenshot overlay if you need MapView or cannot use the experimental SceneView render API.",
+  "understand": {
+    "why": "An experimental RenderNode holds the previous frame on the same GPU context and mixes it with the live scene, without a second surface or reading pixels back.",
+    "data": "Three bookmarks over the public Utrecht integrated mesh: Utrecht overview, Domplein and Park Lepelenburg. Imagery, terrain and mesh are loaded remotely.",
+    "time": "After a direct camera cut, the effect waits for the destination to settle; a timeout releases the hold and shows the live view.",
+    "change": "Choose an effect before selecting a bookmark. To use different cameras, edit src/bookmarks.ts; GPU effect implementations are in src/gpu-effects.ts."
+  },
+  "notices": [
+    { "kind": "warning", "title": "Experimental SceneView API", "message": "RenderNode can change between ArcGIS SDK releases; this example is pinned to 5.2.9." },
+    { "kind": "warning", "title": "Opt-in glitch presets", "message": "Glitch effects can flicker. JPEG Glitch is a GPU lookalike, not JPEG encoding. Reduced motion skips effects." },
+    { "kind": "info", "title": "Live Utrecht mesh", "message": "The demo streams 3D tiles, imagery and terrain. A transition hides part of the wait; it does not speed up loading." }
+  ],
+  "excerpt": "src/jump.ts",
+  "files": [
+    "src/bookmarks.ts",
+    "src/gpu-effects.ts",
+    "src/jump.test.ts",
+    "src/jump.ts",
+    "src/main.ts",
+    "src/presets.ts",
+    "src/style.css",
+    "src/transition-node.ts"
+  ]
+}
