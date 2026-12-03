@@ -4,7 +4,9 @@ import "@esri/calcite-components/components/calcite-shell";
 import "@arcgis/map-components/components/arcgis-scene";
 import WebScene from "@arcgis/core/WebScene.js";
 import esriConfig from "@arcgis/core/config.js";
+import { isAbortError } from "@arcgis/core/core/promiseUtils.js";
 import { on, watch, whenOnce } from "@arcgis/core/core/reactiveUtils.js";
+import type { RequestInterceptor } from "@arcgis/core/request/types.js";
 import { buildGrid, paintDepth } from "./grid.ts";
 import {
   DEPTH_SCALE, DRY, NO_DATA, decodeFixture, formatTime, selectSample, updateDepth,
@@ -138,6 +140,23 @@ async function setup(fixture: Fixture) {
     return;
   }
   lifetime.signal.throwIfAborted();
+  // Layer metadata can load even when the SDK cannot fetch the tiles it needs to draw.
+  const displayRequests: RequestInterceptor = {
+    urls: [
+      /\/OpenStreetMap3D_Buildings_v1\/SceneServer\/layers\/0\/(?:nodepages|nodes)\//i,
+      /\/OpenStreetMap_v2\/VectorTileServer\/tile\//i,
+    ],
+    error(error) {
+      if (!isAbortError(error)) fail("The public Esri scene display resources could not be loaded.", error);
+    },
+  };
+  const interceptors = esriConfig.request.interceptors;
+  const stopCheckingDisplay = () => {
+    const index = interceptors.indexOf(displayRequests);
+    if (index >= 0) interceptors.splice(index, 1);
+  };
+  interceptors.push(displayRequests);
+  lifetime.signal.addEventListener("abort", stopCheckingDisplay, { once: true });
   starting = "The 3D scene could not start. Check that WebGL2 hardware acceleration is enabled.";
   scene.map = map;
   await scene.componentOnReady();
@@ -207,6 +226,7 @@ async function setup(fixture: Fixture) {
   node = new WaterNode(view, geometry, grid.indices, depths, preference, () => {
     if (lifetime.signal.aborted) return;
     window.clearTimeout(timeout);
+    stopCheckingDisplay();
     syncMode();
     status.dataset.phase = "ready";
     controls.disabled = false;
