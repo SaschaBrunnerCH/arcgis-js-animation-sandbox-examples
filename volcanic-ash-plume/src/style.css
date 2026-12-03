@@ -53,3 +53,15 @@
 @media (max-width: 38rem) {
   .demo-shell { padding-inline: .5rem; }
 }
+
+@media (max-width: 22.5rem) and (max-height: 46rem) {
+  .demo-shell { gap: .5rem; padding-block: .5rem; }
+  .demo-panel { padding-block: .375rem; }
+  .playback { row-gap: .25rem; }
+  .sliders {
+    row-gap: .25rem;
+    margin-block-start: .375rem;
+    padding-block-start: .25rem;
+  }
+  .demo-heading p, .demo-status, .slider p, .demo-credit { line-height: 1.3; }
+}
