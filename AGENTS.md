@@ -24,6 +24,36 @@ not support pnpm 12, use `npx --yes pnpm@12.23.0` in place of `pnpm`.
   traced from OpenStreetMap remains under ODbL.
 - Never add API keys or set a global `esriConfig.apiKey`.
 
+## Shared example UI (Crowd Time Snapshots pilot)
+
+Use the [light stylesheet](shared/example-theme.css) for the pilot. Keep a
+byte-identical copy as `src/example-theme.css` inside the example, import it
+from the local stylesheet, and list it in `example.json`. Check equality with
+`cmp` when adopting or updating it. Do not import from outside the example:
+the catalog and online editor stage it as a self-contained project.
+
+Use this shell order and keep the view, controls, status, and credits visible:
+
+```html
+<body class="demo-page">
+  <main class="demo-shell">
+    <header class="demo-heading">Title and purpose</header>
+    <arcgis-scene class="demo-view"></arcgis-scene>
+    <section class="demo-panel">Controls and status</section>
+    <footer class="demo-credit">Credits and interpretation notes</footer>
+  </main>
+</body>
+```
+
+Keep the neutral surfaces, blue action accents, visible keyboard focus, and
+text labels for states. Technique-specific controls and map symbology may vary.
+Use Play/Pause/Reset only where the technique supports those actions. Let
+controls wrap and give the view the remaining space. Check desktop and portrait
+at the actual embed size, including scrollbars inside widgets and overlays that
+can cover attribution. Do not hide UI or clip the demo to make it fit.
+
+## Metadata
+
 `example.json` contains the directory `id`, title, summary, location, and the
 `view`, `technique`, `useCase`, and `dataType` facets. `understand` explains
 the approach, data, time, and what to change. `notices` lists cautions and
