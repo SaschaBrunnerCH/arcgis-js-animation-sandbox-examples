@@ -1,49 +1,79 @@
-:root { color-scheme: light; font-family: system-ui, sans-serif; color: #242d2b; background: #f3efe6; }
-body { margin: 0; }
-main { max-width: 76rem; margin: auto; padding: clamp(.6rem, 2vw, 1.5rem); }
-header, section { min-width: 0; }
-p { margin: .25rem 0; line-height: 1.35; }
-h1 { margin: .12rem 0; font: bold clamp(1.7rem, 3.2vw, 2.8rem) Georgia, serif; }
-.eyebrow, h2 { font-size: .79rem; letter-spacing: .095em; text-transform: uppercase; }
-.eyebrow { color: #674b39; font-weight: 750; }
-.replay, .details { background: #fffaf1; border: 1px solid #d5c9b8; border-radius: .45rem; padding: .5rem .65rem; margin-block: .65rem; font-size: .82rem; }
-.readout, #events { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; }
+@import "./example-theme.css";
+
+.demo-shell { gap: .5rem; }
+.demo-heading > p:last-child { font-size: .875rem; }
+.demo-panel { display: grid; gap: .375rem; }
+.demo-panel, .demo-credit { font-size: .8125rem; line-height: 1.3; }
+.demo-panel p, .demo-credit p { margin: 0; }
+.demo-credit p + p { margin-block-start: .25rem; }
+.readout, .view-modes, #events { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .4rem; }
 .readout time { font-weight: 750; font-variant-numeric: tabular-nums; }
-#event-count { margin-inline-start: auto; }
+.timeline-state #status { display: inline; }
+#event-count { margin-inline-end: .5rem; font-weight: 650; }
 .track { position: relative; }
-#seek { width: 100%; margin: .2rem 0 .45rem; accent-color: #9c3c2c; }
+#seek { display: block; width: 100%; margin: .25rem 0 .5rem; }
 #ticks { position: absolute; inset: auto .5rem .25rem; pointer-events: none; }
-#ticks i { position: absolute; bottom: -.3rem; width: 2px; height: 5px; background: #997e6c; }
-#ticks [data-occurred="true"] { background: #9c3c2c; }
+#ticks i { position: absolute; bottom: -.3rem; width: 2px; height: 5px; background: var(--calcite-color-text-2); }
+#ticks [data-occurred="true"] { background: var(--calcite-color-brand); }
 #ticks [data-next="true"] { width: 3px; height: 9px; background: #98500f; }
-button { font: inherit; border: 1px solid #9a8171; background: #fffaf1; color: inherit; border-radius: .28rem; min-height: 1.85rem; padding: .15rem .5rem; }
-button:not(:disabled) { cursor: pointer; }
-.primary, #events [aria-pressed="true"] { background: #933629; color: white; border-color: #933629; }
-:focus-visible { outline: 2px solid #247074; outline-offset: 3px; }
-:disabled { opacity: .6; }
-.view-modes { display: flex; flex-wrap: wrap; gap: .3rem; margin-block: 0 .4rem; font-size: .82rem; }
-.view-modes [aria-pressed="true"] { background: #1d5e64; color: white; border-color: #1d5e64; }
-.panels { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; }
-.panels:not([data-view-mode="compare"]) { grid-template-columns: 1fr; }
-.panels[data-view-mode="depth"] #depth-panel { width: min(100%, 42rem); margin-inline: auto; }
+.demo-panel button {
+  font: inherit;
+  min-block-size: 1.75rem;
+  padding: .125rem .5rem;
+  border: 1px solid var(--calcite-color-border-1);
+  border-radius: 4px;
+  background: var(--calcite-color-surface-2);
+  color: inherit;
+}
+.demo-panel button:not(:disabled) { cursor: pointer; }
+.demo-panel button:is(.primary, [aria-pressed="true"]) {
+  background: var(--calcite-color-brand-hover);
+  border-color: var(--calcite-color-brand-hover);
+  color: white;
+}
+.demo-panel button:disabled { opacity: .6; }
+.demo-panel :focus-visible { outline-offset: 1px; }
+.demo-panel .demo-status { font-size: inherit; }
+.panels { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.panels:not([data-view-mode="compare"]) { grid-template-columns: minmax(0, 1fr); }
+.panels[data-view-mode="depth"] #depth-panel { inline-size: min(100%, 42rem); margin-inline: auto; }
+.panels > section { display: grid; grid-template-rows: auto minmax(0, 1fr); min-block-size: 0; min-inline-size: 0; }
 /* Keep the inactive ArcGIS view sized during initialization without exposing its controls. */
 .panels > [inert] { position: absolute; inset: 0; visibility: hidden; }
-h2 { margin: 0 0 .3rem; display: flex; justify-content: space-between; gap: .3rem; }
-h2 small { text-transform: none; letter-spacing: normal; font-size: .72rem; color: #65564b; }
-#view, #depth { height: clamp(17rem, 48dvh, 29rem); background: #e8dfce; border: 1px solid #c8b7a5; border-radius: .35rem; overflow: hidden; box-sizing: border-box; }
-#view { display: block; }
-#depth-status { margin-block: .4rem; padding: .45rem; background: #fffaf1; border-radius: .3rem; font-size: .85rem; }
+#depth-panel { container-type: size; }
+/* Keep the fixed depth camera's usable aspect ratio and the SDK's flex root. */
+#depth {
+  display: flex;
+  max-inline-size: max(11rem, calc((100cqh - 1.55rem) * 2));
+  margin-inline: auto;
+}
+h2 { margin: 0 0 .25rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .125rem .5rem; font-size: .875rem; }
+h2 small { font-size: .75rem; font-weight: normal; color: var(--calcite-color-text-2); }
 .legend { font-weight: 650; }
-.legend span { color: #933629; margin-inline: .22em; }
+.legend span { color: #933629; }
 .legend .selected-key { color: #1d5e64; }
 .legend .next-key { color: #98500f; }
-#events { margin-block: .35rem; }
-#event-detail { min-height: 1.15em; font-weight: 700; }
-.credit { color: #554f43; font-size: .75rem; }
-a { color: #1d5e64; }
+#events { margin-block: .25rem; }
+#event-detail { font-weight: 700; overflow-wrap: anywhere; }
 @media (max-width: 650px) {
-  .panels { grid-template-columns: 1fr; }
-  #view, #depth { height: clamp(10rem, 22dvh, 17rem); }
-  .panels[data-view-mode="compare"] #depth { min-height: min(20rem, 48vw); }
-  .panels:not([data-view-mode="compare"]) :is(#view, #depth) { height: clamp(13rem, 38dvh, 23rem); }
+  .demo-shell { gap: .375rem; padding: .5rem; }
+  .demo-heading > p { font-size: .8125rem; line-height: 1.3; }
+  .demo-heading > p:last-child { font-size: .8125rem; }
+  .demo-panel { gap: .25rem; padding: .375rem .5rem; }
+  .demo-panel button { min-block-size: 1.5rem; padding-inline: .375rem; }
+  #events { gap: .25rem; }
+  #events button { padding-inline: .1875rem; }
+  .timeline-state, .legend, #event-detail, .demo-credit { font-size: .75rem; }
+  .demo-shell:has(.panels[data-view-mode="compare"]) { grid-template-rows: auto minmax(13rem, 1fr) auto auto; }
+  .panels[data-view-mode="compare"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: .375rem;
+  }
+}
+
+@media (max-width: 23rem) {
+  .panels[data-view-mode="compare"] { grid-template-rows: minmax(6rem, .775fr) minmax(0, 1fr); }
+  #depth .esri-attribution__sources { padding-inline-start: .375rem; }
+  #depth .esri-attribution__powered-by { padding-inline-end: .375rem; }
 }
