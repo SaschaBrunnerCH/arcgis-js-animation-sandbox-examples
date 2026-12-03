@@ -11,9 +11,9 @@
   "avoidWhen": "Use a guided camera path to show the route, or a screenshot overlay if you need MapView or cannot use the experimental SceneView render API.",
   "understand": {
     "why": "An experimental RenderNode holds the previous frame on the same GPU context and mixes it with the live scene, without a second surface or reading pixels back.",
-    "data": "Three bookmarks over the public Utrecht integrated mesh: Utrecht overview, Domplein and Park Lepelenburg. Imagery, terrain and mesh are loaded remotely.",
+    "data": "Two bookmarks over the public Utrecht integrated mesh: Domplein and Park Lepelenburg. Imagery, terrain and mesh are loaded remotely.",
     "time": "The selected 0.25–2 s duration (default 0.80 s) measures the effect, not destination loading. If the scene takes too long to settle, the hold releases to show the live view.",
-    "change": "Start at Domplein. Set Effect and Duration, then press Play to alternate with Park Lepelenburg, or open Utrecht overview. Edit src/bookmarks.ts to compare different views and src/gpu-effects.ts for GPU effect implementations."
+    "change": "Start at Domplein. Set Effect and Duration, then press Play to alternate with Park Lepelenburg. Edit src/bookmarks.ts to compare different views and src/gpu-effects.ts for GPU effect implementations."
   },
   "notices": [
     { "kind": "warning", "title": "Experimental SceneView API", "message": "RenderNode can change between ArcGIS SDK releases; this example is pinned to 5.2.9." },

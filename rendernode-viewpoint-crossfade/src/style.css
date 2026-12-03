@@ -90,7 +90,6 @@ button, select { font: inherit; max-inline-size: 100%; padding: .35rem .65rem; }
 button:not(:disabled), select:not(:disabled) { cursor: pointer; }
 #actions button { border: 1px solid #08747a; border-radius: .2rem; }
 #replay:not(:disabled) { color: #fff; background: #08747a; }
-#overview:not(:disabled) { color: #075e61; background: #fff; }
 #actions button:disabled { border-color: #b9ccc6; }
 :focus-visible { outline: 2px solid #075e61; outline-offset: 3px; }
 #status { margin: .6rem 0 0; color: #3a5756; }

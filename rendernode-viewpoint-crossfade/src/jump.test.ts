@@ -72,12 +72,12 @@ test("reduced motion skips allocation and ends active playback without overlappi
   const { controller, calls, playing } = harness();
   assert.deepEqual(await controller.jump("domplein", "crossfade", 800, true), { kind: "reduced-motion" });
   assert.ok(!calls.some((call) => call.startsWith("capture:")));
-  const pending = controller.jump("overview", "crossfade", 800, false);
+  const pending = controller.jump("lepelenburg", "crossfade", 800, false);
   await playing;
   controller.reduceMotion();
   assert.deepEqual(await pending, { kind: "reduced-motion" });
   assert.equal(calls.filter((call) => call === "close:true").length, 1);
-  assert.deepEqual(await controller.jump("lepelenburg", "cut", 800, false), { kind: "cut" });
+  assert.deepEqual(await controller.jump("domplein", "cut", 800, false), { kind: "cut" });
 });
 
 test("a direct or newly requested reduced-motion cut does not wait for tiles", async () => {
@@ -87,7 +87,7 @@ test("a direct or newly requested reduced-motion cut does not wait for tiles", a
   });
   assert.deepEqual(await controller.jump("domplein", "cut", 800, false), { kind: "cut" });
   assert.ok(!calls.some((call) => call.startsWith("capture:")));
-  const pending = controller.jump("overview", "crossfade", 800, false);
+  const pending = controller.jump("lepelenburg", "crossfade", 800, false);
   await settling.promise;
   controller.reduceMotion();
   assert.deepEqual(await pending, { kind: "reduced-motion" });
@@ -102,7 +102,7 @@ test("interrupt preserves cause and skips redraw on a lost context", async () =>
   controller.interrupt("WebGL context was lost.", false);
   assert.deepEqual(await pending, { kind: "interrupted", error: new Error("WebGL context was lost.") });
   assert.equal(calls.at(-1), "close:false");
-  assert.deepEqual(await controller.jump("overview", "cut", 800, false), { kind: "cut" });
+  assert.deepEqual(await controller.jump("lepelenburg", "cut", 800, false), { kind: "cut" });
 });
 
 test("rejected async cleanup reports a failure and allows the next jump", async () => {
@@ -117,7 +117,7 @@ test("rejected async cleanup reports a failure and allows the next jump", async 
   });
   assert.deepEqual(await controller.jump("domplein", "crossfade", 800, false), { kind: "cleanup-failed", error });
   assert.equal(closed, 1);
-  assert.deepEqual(await controller.jump("overview", "cut", 800, false), { kind: "cut" });
+  assert.deepEqual(await controller.jump("lepelenburg", "cut", 800, false), { kind: "cut" });
 });
 
 test("renderer teardown during cleanup replaces success with an interruption", async () => {

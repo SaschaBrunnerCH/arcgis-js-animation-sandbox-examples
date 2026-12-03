@@ -3,8 +3,7 @@
 Compare Domplein and Park Lepelenburg in a single interactive ArcGIS SceneView.
 Start at Domplein, choose **Effect** and **Duration**, then press **Play**.
 The button names the next jump and reverses direction after arrival.
-**Utrecht overview** is a separate action. After opening it or navigating
-freely, Play resumes the comparison from the view you actually see.
+After panning or zooming, Play resumes the comparison from your current view.
 
 The camera cuts rather than flies. Crossfade (0.80 s) is the default; the
 picker offers all 17 Map Transition Lab choices, including Cut. The duration
@@ -38,7 +37,7 @@ pnpm build
 
 Open the loopback URL Vite prints. The browser needs access to the ArcGIS
 services. Try Play with Crossfade, switch to another preset, then Play again
-to return to Domplein. Try the overview, pan or zoom, and use Play to resume
+to return to Domplein. Pan or zoom, then use Play to resume
 the comparison. Turn on reduced motion and Play again for a direct cut.
 
 ## How it works

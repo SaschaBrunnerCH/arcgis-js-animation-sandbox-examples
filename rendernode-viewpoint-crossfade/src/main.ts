@@ -24,7 +24,6 @@ const select = document.querySelector<HTMLSelectElement>("#effect")!;
 const duration = document.querySelector<HTMLInputElement>("#duration")!;
 const seconds = document.querySelector<HTMLOutputElement>("#seconds")!;
 const play = document.querySelector<HTMLButtonElement>("#replay")!;
-const overview = document.querySelector<HTMLButtonElement>("#overview")!;
 const caption = document.querySelector("#place")!;
 const viewWait = document.querySelector<HTMLElement>("#view-wait")!;
 const status = document.querySelector<HTMLElement>("#status")!;
@@ -34,7 +33,7 @@ const lifetime = new AbortController();
 
 const firstPlace = "domplein";
 let current: Place | undefined;
-let lastComparison: Exclude<Place, "overview"> = firstPlace;
+let lastComparison: Place = firstPlace;
 let movedDuringJump = false;
 let controller: JumpController | undefined;
 let usable = false;
@@ -61,7 +60,6 @@ duration.addEventListener("input", () => { seconds.value = `${duration.valueAsNu
 const nextPlace = () => lastComparison === "domplein" ? "lepelenburg" : "domplein";
 
 play.addEventListener("click", () => void jump(nextPlace()));
-overview.addEventListener("click", () => void jump("overview"));
 
 function report(phase: string, message: string) {
   status.dataset.phase = phase;
@@ -82,7 +80,6 @@ function updateCaption() {
   if (current) stage.dataset.place = current;
   else delete stage.dataset.place;
   play.textContent = `Play ${label} → ${bookmarks[nextPlace()].label}`;
-  overview.disabled = current === "overview";
 }
 
 function describe(result: Outcome, place: Place, effect: EffectId) {
@@ -188,7 +185,7 @@ async function start() {
     arrived: (place) => {
       movedDuringJump = false;
       current = place;
-      if (place !== "overview") lastComparison = place;
+      lastComparison = place;
     },
     phase: (phase) => {
       if (phase === "capturing") report(phase, "Holding the outgoing GPU frame…");
