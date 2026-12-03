@@ -17,5 +17,5 @@
   },
   "notices": [{ "kind": "info", "title": "Screen-space effect", "message": "The transition blends captured map images; it does not interpolate map coordinates." }],
   "excerpt": "src/jump.ts",
-  "files": ["src/main.ts", "src/configuration.ts", "src/demo-config.ts", "src/bookmarks.ts", "src/views.ts", "src/jump.ts", "src/effect-player.ts", "src/presets.ts", "src/style.css", "test/jump.test.ts"]
+  "files": ["src/main.ts", "src/configuration.ts", "src/demo-config.ts", "src/bookmarks.ts", "src/views.ts", "src/jump.ts", "src/effect-player.ts", "src/presets.ts", "src/style.css", "src/example-theme.css", "test/jump.test.ts"]
 }

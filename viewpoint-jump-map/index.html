@@ -8,14 +8,14 @@
     <link rel="icon" href="data:;base64,=" />
     <title>Viewpoint Transitions · Utrecht</title>
   </head>
-  <body>
-    <main>
-      <header>
-        <p id="eyebrow"></p>
+  <body class="demo-page">
+    <main class="demo-shell">
+      <header class="demo-heading">
+        <p id="eyebrow" class="demo-kicker"></p>
         <h1 id="title"></h1>
         <p id="description"></p>
       </header>
-      <div id="view" aria-label="Bookmark preview of Utrecht">
+      <div id="view" class="demo-view" aria-label="Bookmark preview of Utrecht">
         <div id="2d" class="view-host"></div>
         <div id="3d" class="view-host"></div>
         <div id="frames" aria-hidden="true" hidden></div>
@@ -23,22 +23,24 @@
         <div class="caption"><strong id="place">Utrecht</strong><span id="view-mode"></span></div>
         <div id="view-wait" aria-hidden="true">Loading Utrecht…</div>
       </div>
-      <p class="credits"><a href="https://www.esri.com/">Powered by Esri</a> · <span id="credits">Basemap data: Esri and contributors</span></p>
-      <fieldset id="settings" disabled>
-        <legend>Transition controls</legend>
-        <div class="settings-row">
-          <label>Effect <select id="effect"></select></label>
-          <label id="dimension-control" hidden>View
-            <select id="dimension"><option value="2d">2D map</option><option value="3d">3D scene</option></select>
-          </label>
-          <label id="duration-control" hidden>Duration <output id="seconds" for="duration">0.80 s</output>
-            <input id="duration" type="range" min="0.25" max="2" step="0.05" value="0.8" />
-          </label>
-        </div>
-        <div id="actions"></div>
-      </fieldset>
-      <p id="status" role="status">Loading Utrecht…</p>
-      <p id="glitch-note" hidden>Glitch effects can flicker. Nothing plays automatically. Your reduced-motion setting skips effects.</p>
+      <section class="demo-panel" aria-label="Viewpoint jump">
+        <fieldset id="settings" disabled>
+          <legend>Transition controls</legend>
+          <div class="settings-row">
+            <label>Effect <select id="effect"></select></label>
+            <label id="dimension-control" hidden>View
+              <select id="dimension"><option value="2d">2D map</option><option value="3d">3D scene</option></select>
+            </label>
+            <label id="duration-control" hidden>Duration <output id="seconds" for="duration">0.80 s</output>
+              <input id="duration" type="range" min="0.25" max="2" step="0.05" value="0.8" />
+            </label>
+          </div>
+          <div id="actions"></div>
+        </fieldset>
+        <p id="status" class="demo-status" role="status">Loading Utrecht…</p>
+        <p id="glitch-note" hidden>Glitch effects can flicker. Nothing plays automatically. Your reduced-motion setting skips effects.</p>
+      </section>
+      <footer class="demo-credit credits"><a href="https://www.esri.com/">Powered by Esri</a> · <span id="credits">Basemap data: Esri and contributors</span></footer>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
