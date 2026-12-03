@@ -1,0 +1,38 @@
+{
+  "id": "event-window-pulses",
+  "title": "Ridgecrest: after the M6.4",
+  "summary": "Replay six recorded earthquakes on a Mojave atlas and compare their catalog depths in a synchronized 3D cutaway.",
+  "location": "Ridgecrest, California",
+  "view": "2d-3d",
+  "technique": "procedural-symbol",
+  "useCase": "replay-observations",
+  "dataType": "timestamped-events",
+  "motion": "As each quake appears, two amber rings expand and fade from its epicenter and depth marker. The fixed, magnitude-sized dots stay visible until you seek before their occurrence.",
+  "avoidWhen": "Use a track example for movement between observations, or a geophysical model to represent seismic propagation. This extract is not a real-time feed or a full catalog.",
+  "understand": {
+    "why": "Both views use one occurrence clock and selection. Change only the vertical coordinate in the depth cutaway; keep the same magnitude scale in both views.",
+    "data": "Six frozen USGS/Southern California Seismic Network events from July 4, 2019. WGS84 longitude and latitude place each dot. The USGS catalog depth is plotted positive down from a schematic zero, not local ground.",
+    "time": "An event is visible only once its occurrence time is at or before the replay time. Cue age is replay time minus occurrence, not time since the record was updated.",
+    "change": "Adjust PULSE_MS in src/timeline.ts or use a documented, frozen extract within the 3D cutaway bounds in src/main.ts."
+  },
+  "notices": [
+    {
+      "kind": "info",
+      "title": "Historical replay, not a warning",
+      "message": "The rings are an illustration of event timing, not seismic waves, shaking intensity, or the area where a quake was felt. The depth cutaway is schematic, not terrain."
+    },
+    {
+      "kind": "info",
+      "title": "Later catalog revisions",
+      "message": "Update timestamps describe the frozen USGS records, not when each earthquake occurred or what was known at the time."
+    }
+  ],
+  "excerpt": "src/timeline.ts",
+  "files": [
+    "src/main.ts",
+    "src/style.css",
+    "src/ridgecrest.json",
+    "src/timeline.ts",
+    "test/timeline.test.ts"
+  ]
+}

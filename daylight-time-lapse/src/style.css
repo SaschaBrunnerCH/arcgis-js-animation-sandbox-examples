@@ -1,0 +1,147 @@
+:root {
+  color-scheme: light;
+  --calcite-color-brand: #a44c28;
+  --calcite-color-brand-hover: #823d23;
+  --calcite-color-brand-press: #71341f;
+  --calcite-color-focus: #a44c28;
+  --calcite-color-background: #f7f5f0;
+  --calcite-color-foreground-1: #fffdf8;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: var(--calcite-color-background);
+  color: #242925;
+}
+
+main {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: clamp(8px, 2vw, 18px);
+}
+
+figure {
+  margin: 0;
+  border: 1px solid #d5dbd4;
+  border-radius: 12px;
+  background: var(--calcite-color-foreground-1);
+}
+.intro { margin: 0 0 .65rem; font-size: .9rem; }
+
+.scene-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 11px 11px 0 0;
+  background: #dce4df;
+}
+
+arcgis-scene {
+  display: block;
+  width: 100%;
+  height: clamp(245px, 49dvh, 490px);
+}
+
+.scene-badges {
+  position: absolute;
+  inset: 10px 62px auto 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.scene-badges span {
+  padding: 4px 8px;
+  border: 1px solid #bdc9c0;
+  border-radius: 5px;
+  background: #fffdf8;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+section {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 22px;
+  row-gap: 12px;
+  padding: 12px;
+}
+
+.clock {
+  flex: 1 1 250px;
+  min-width: 0;
+}
+
+.clock-heading,
+.clock-range {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.clock-heading {
+  font-weight: 650;
+}
+
+.clock-range {
+  font-size: 0.75rem;
+  color: #525d54;
+}
+
+#time {
+  display: block;
+  width: 100%;
+  margin: 3px 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+}
+.presets { display: flex; gap: .35rem; flex-wrap: wrap; }
+.presets button { border: 1px solid #a48d7b; background: #fffdf8; border-radius: .25rem; padding: .28rem .55rem; font: inherit; font-size: .85rem; }
+.presets button:not(:disabled) { cursor: pointer; }
+.presets [aria-pressed="true"] { background: #823d23; color: white; }
+.presets :focus-visible { outline: 2px solid #823d23; outline-offset: 3px; }
+
+#playback {
+  min-width: 84px;
+}
+
+input {
+  accent-color: var(--calcite-color-brand);
+}
+
+.shadows {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.875rem;
+}
+
+figcaption {
+  border-top: 1px solid #d5dbd4;
+  padding: 9px 12px;
+  font-size: 0.8125rem;
+}
+
+figcaption p {
+  margin: 0;
+}
+figcaption p + p { margin-top: .2rem; }
+@media (max-width: 550px) { arcgis-scene { height: min(41dvh, 360px); } }
+
+#status {
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+figure:has(#scene[data-state="unavailable"]) #status {
+  color: #912f24;
+}

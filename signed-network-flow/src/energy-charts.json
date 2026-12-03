@@ -1,0 +1,373 @@
+{
+  "interval_minutes": 15,
+  "license": "CC BY 4.0 (creativecommons.org/licenses/by/4.0), attribution: energy-charts.info",
+  "reporters": {
+    "ch": [
+      {
+        "timestamp": "2025-01-02T08:30:00+01:00",
+        "values": {
+          "austria": 0.172,
+          "france": 0.429,
+          "germany": 1.888,
+          "italy": -2.884,
+          "sum": -0.395
+        }
+      },
+      {
+        "timestamp": "2025-01-02T08:45:00+01:00",
+        "values": {
+          "austria": 0.172,
+          "france": 0.429,
+          "germany": 1.765,
+          "italy": -2.884,
+          "sum": -0.518
+        }
+      },
+      {
+        "timestamp": "2025-01-02T09:00:00+01:00",
+        "values": {
+          "austria": 0.106,
+          "france": -0.052,
+          "germany": 1.397,
+          "italy": -2.443,
+          "sum": -0.992
+        }
+      },
+      {
+        "timestamp": "2025-01-02T09:15:00+01:00",
+        "values": {
+          "austria": 0.106,
+          "france": -0.052,
+          "germany": 1.187,
+          "italy": -2.443,
+          "sum": -1.202
+        }
+      },
+      {
+        "timestamp": "2025-01-02T09:30:00+01:00",
+        "values": {
+          "austria": 0.106,
+          "france": -0.052,
+          "germany": 1.215,
+          "italy": -2.443,
+          "sum": -1.174
+        }
+      }
+    ],
+    "de": [
+      {
+        "timestamp": "2025-01-02T08:30:00+01:00",
+        "values": {
+          "austria": -2.607,
+          "belgium": -0.821,
+          "czech_republic": -1.311,
+          "denmark": -0.105,
+          "france": 0.718,
+          "luxembourg": -0.396,
+          "netherlands": -1.421,
+          "norway": 0.984,
+          "poland": -1.393,
+          "sweden": 0.339,
+          "switzerland": -1.888,
+          "sum": -7.902
+        }
+      },
+      {
+        "timestamp": "2025-01-02T08:45:00+01:00",
+        "values": {
+          "austria": -2.529,
+          "belgium": -0.842,
+          "czech_republic": -1.296,
+          "denmark": 0.01,
+          "france": 0.797,
+          "luxembourg": -0.406,
+          "netherlands": -1.404,
+          "norway": 0.986,
+          "poland": -1.298,
+          "sweden": 0.339,
+          "switzerland": -1.765,
+          "sum": -7.409
+        }
+      },
+      {
+        "timestamp": "2025-01-02T09:00:00+01:00",
+        "values": {
+          "austria": -1.764,
+          "belgium": -0.705,
+          "czech_republic": -1.175,
+          "denmark": 0.293,
+          "france": 0.513,
+          "luxembourg": -0.444,
+          "netherlands": -1.675,
+          "norway": 0.992,
+          "poland": -0.882,
+          "sweden": 0.406,
+          "switzerland": -1.397,
+          "sum": -5.837
+        }
+      },
+      {
+        "timestamp": "2025-01-02T09:15:00+01:00",
+        "values": {
+          "austria": -1.453,
+          "belgium": -0.611,
+          "czech_republic": -0.933,
+          "denmark": 0.428,
+          "france": 0.56,
+          "luxembourg": -0.469,
+          "netherlands": -1.739,
+          "norway": 0.994,
+          "poland": -0.75,
+          "sweden": 0.406,
+          "switzerland": -1.187,
+          "sum": -4.754
+        }
+      },
+      {
+        "timestamp": "2025-01-02T09:30:00+01:00",
+        "values": {
+          "austria": -1.365,
+          "belgium": -0.479,
+          "czech_republic": -0.605,
+          "denmark": 0.432,
+          "france": 0.598,
+          "luxembourg": -0.479,
+          "netherlands": -1.71,
+          "norway": 0.994,
+          "poland": -0.814,
+          "sweden": 0.406,
+          "switzerland": -1.215,
+          "sum": -4.237
+        }
+      }
+    ],
+    "fr": [
+      {
+        "timestamp": "2025-01-02T08:30:00+01:00",
+        "values": {
+          "belgium": -0.554,
+          "germany": -0.718,
+          "italy": -1.658,
+          "spain": -2.95,
+          "switzerland": -0.429,
+          "united_kingdom": -1.494,
+          "sum": -7.802
+        }
+      },
+      {
+        "timestamp": "2025-01-02T08:45:00+01:00",
+        "values": {
+          "belgium": -0.709,
+          "germany": -0.797,
+          "italy": -1.696,
+          "spain": -2.95,
+          "switzerland": -0.429,
+          "united_kingdom": -1.494,
+          "sum": -8.074
+        }
+      },
+      {
+        "timestamp": "2025-01-02T09:00:00+01:00",
+        "values": {
+          "belgium": -0.897,
+          "germany": -0.513,
+          "italy": -1.588,
+          "spain": -2.991,
+          "switzerland": 0.052,
+          "united_kingdom": -2.195,
+          "sum": -8.133
+        }
+      },
+      {
+        "timestamp": "2025-01-02T09:15:00+01:00",
+        "values": {
+          "belgium": -0.944,
+          "germany": -0.56,
+          "italy": -1.267,
+          "spain": -2.786,
+          "switzerland": 0.052,
+          "united_kingdom": -2.195,
+          "sum": -7.701
+        }
+      },
+      {
+        "timestamp": "2025-01-02T09:30:00+01:00",
+        "values": {
+          "belgium": -0.884,
+          "germany": -0.598,
+          "italy": -1.207,
+          "spain": -2.937,
+          "switzerland": 0.052,
+          "united_kingdom": -2.195,
+          "sum": -7.77
+        }
+      }
+    ],
+    "es": [
+      {
+        "timestamp": "2025-01-02T08:30:00+01:00",
+        "values": {
+          "france": 2.95,
+          "portugal": -0.834,
+          "sum": 2.117
+        }
+      },
+      {
+        "timestamp": "2025-01-02T08:45:00+01:00",
+        "values": {
+          "france": 2.95,
+          "portugal": -0.834,
+          "sum": 2.116
+        }
+      },
+      {
+        "timestamp": "2025-01-02T09:00:00+01:00",
+        "values": {
+          "france": 2.991,
+          "portugal": -1.431,
+          "sum": 1.559
+        }
+      },
+      {
+        "timestamp": "2025-01-02T09:15:00+01:00",
+        "values": {
+          "france": 2.786,
+          "portugal": -1.431,
+          "sum": 1.355
+        }
+      },
+      {
+        "timestamp": "2025-01-02T09:30:00+01:00",
+        "values": {
+          "france": 2.937,
+          "portugal": -1.431,
+          "sum": 1.506
+        }
+      }
+    ],
+    "pl": [
+      {
+        "timestamp": "2025-01-02T08:30:00+01:00",
+        "values": {
+          "czech_republic": -1.989,
+          "germany": 1.393,
+          "lithuania": -0.507,
+          "slovakia": -1.31,
+          "sweden": -0.618,
+          "ukraine": -0.277,
+          "sum": -3.308
+        }
+      },
+      {
+        "timestamp": "2025-01-02T08:45:00+01:00",
+        "values": {
+          "czech_republic": -1.978,
+          "germany": 1.298,
+          "lithuania": -0.507,
+          "slovakia": -1.29,
+          "sweden": -0.618,
+          "ukraine": -0.217,
+          "sum": -3.312
+        }
+      },
+      {
+        "timestamp": "2025-01-02T09:00:00+01:00",
+        "values": {
+          "czech_republic": -2.042,
+          "germany": 0.882,
+          "lithuania": -0.507,
+          "slovakia": -1.225,
+          "sweden": -0.618,
+          "ukraine": -0.15,
+          "sum": -3.659
+        }
+      },
+      {
+        "timestamp": "2025-01-02T09:15:00+01:00",
+        "values": {
+          "czech_republic": -2.047,
+          "germany": 0.75,
+          "lithuania": -0.507,
+          "slovakia": -1.191,
+          "sweden": -0.618,
+          "ukraine": -0.159,
+          "sum": -3.771
+        }
+      },
+      {
+        "timestamp": "2025-01-02T09:30:00+01:00",
+        "values": {
+          "czech_republic": -2.138,
+          "germany": 0.814,
+          "lithuania": -0.507,
+          "slovakia": -1.133,
+          "sweden": -0.618,
+          "ukraine": -0.123,
+          "sum": -3.704
+        }
+      }
+    ],
+    "no": [
+      {
+        "timestamp": "2025-01-02T08:30:00+01:00",
+        "values": {
+          "denmark": -0.831,
+          "finland": -0.006,
+          "germany": -0.984,
+          "netherlands": -0.62,
+          "sweden": 0.189,
+          "united_kingdom": -1.448,
+          "sum": -3.7
+        }
+      },
+      {
+        "timestamp": "2025-01-02T08:45:00+01:00",
+        "values": {
+          "denmark": -0.831,
+          "finland": -0.006,
+          "germany": -0.986,
+          "netherlands": -0.62,
+          "sweden": 0.189,
+          "united_kingdom": -1.448,
+          "sum": -3.703
+        }
+      },
+      {
+        "timestamp": "2025-01-02T09:00:00+01:00",
+        "values": {
+          "denmark": -1.471,
+          "finland": 0.017,
+          "germany": -0.992,
+          "netherlands": -0.619,
+          "sweden": -0.229,
+          "united_kingdom": -1.448,
+          "sum": -4.743
+        }
+      },
+      {
+        "timestamp": "2025-01-02T09:15:00+01:00",
+        "values": {
+          "denmark": -1.471,
+          "finland": 0.017,
+          "germany": -0.994,
+          "netherlands": -0.619,
+          "sweden": -0.229,
+          "united_kingdom": -1.448,
+          "sum": -4.745
+        }
+      },
+      {
+        "timestamp": "2025-01-02T09:30:00+01:00",
+        "values": {
+          "denmark": -1.471,
+          "finland": 0.017,
+          "germany": -0.994,
+          "netherlands": -0.619,
+          "sweden": -0.229,
+          "united_kingdom": -1.448,
+          "sum": -4.745
+        }
+      }
+    ]
+  }
+}

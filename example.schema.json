@@ -40,7 +40,9 @@
         "time-filtering",
         "screen-space-transition",
         "flow-renderer",
-        "mesh-transforms"
+        "mesh-transforms",
+        "environment-time",
+        "procedural-symbol"
       ]
     },
     "useCase": {
@@ -52,7 +54,9 @@
         "guide-camera",
         "emit-particles",
         "transition-viewpoints",
-        "inspect-model-parts"
+        "inspect-model-parts",
+        "animate-environment",
+        "track-live-positions"
       ]
     },
     "dataType": {
@@ -64,7 +68,10 @@
         "point-source",
         "viewpoints",
         "vector-field",
-        "glb-model"
+        "glb-model",
+        "directed-network-state",
+        "scenario-clock",
+        "timestamped-events"
       ]
     },
     "motion": {

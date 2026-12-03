@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="example-digest" content="standalone" />
+    <link rel="stylesheet" href="https://js.arcgis.com/5.2.9/@arcgis/core/assets/esri/themes/light/main.css" />
+    <title>Live buses across Boston</title>
+    <link rel="icon" href="data:;base64,=" />
+  </head>
+  <body class="calcite-mode-light">
+    <main>
+      <header>
+        <p class="route"><strong>Routes 1, 15, 23, 28, 66</strong> Boston, Brookline, and Cambridge</p>
+        <h1>Live buses across Boston</h1>
+        <p class="intro"><strong>Why the delay?</strong> We check for new bus reports about every 15 seconds. Smooth mode plays a little behind live so the markers can keep moving between two real reports without guessing where a bus goes next.</p>
+      </header>
+      <div class="feed">
+        <p><strong>Incoming feed</strong> <span id="feed-status" role="status" data-state="waiting">Waiting for vehicle reports…</span></p>
+        <p id="report-age">No accepted report in the feed</p>
+      </div>
+      <div class="display">
+        <label for="display-mode">Display
+          <select id="display-mode">
+            <option value="60" selected>Smooth · 60 s behind</option>
+            <option value="30">Smooth · 30 s behind</option>
+            <option value="live">Live · latest reports</option>
+          </select>
+        </label>
+        <div class="traffic">
+          <p id="map-clock" hidden><span id="map-clock-label">Map time</span> <time id="playhead">—</time></p>
+          <p>
+            <span id="traffic-status" role="status" data-state="buffering"><span id="traffic-message">Waiting for bus reports</span><span id="countdown-announcement" class="visually-hidden"></span></span><span id="warmup-countdown" role="timer" hidden></span>
+          </p>
+        </div>
+      </div>
+      <p class="legend">
+        <span><i class="marker current" aria-hidden="true"></i>Bus position</span>
+        <span><i class="marker at-stop" aria-hidden="true"></i>Reported at stop</span>
+        <span><i class="marker last-known" aria-hidden="true"></i>Last known</span>
+        <span><i class="trail" aria-hidden="true"></i>Recent trail</span>
+        <span><i class="route-line" aria-hidden="true"></i>MBTA routes</span>
+      </p>
+      <p id="map-status" role="status">Loading the map…</p>
+      <p id="route-status" role="status" hidden>Route lines unavailable. Bus updates are separate.</p>
+      <arcgis-map id="view" aria-label="Live MBTA bus reports for routes 1, 15, 23, 28, and 66">
+        <arcgis-zoom slot="top-left"></arcgis-zoom>
+        <arcgis-home slot="top-left"></arcgis-home>
+      </arcgis-map>
+      <section id="buffer-panel" aria-labelledby="buffer-window">
+        <div class="buffer-summary">
+          <h2 id="buffer-window">60 s buffer</h2>
+          <p id="buffer-queue">0 reports queued · 0 buses</p>
+        </div>
+        <div class="buffer-labels">
+          <span><span id="buffer-start-label">Target map time</span> <small>Playback</small></span>
+          <span>Now <small>Incoming feed</small></span>
+        </div>
+        <div id="buffer-strip" aria-hidden="true"></div>
+        <p class="buffer-note">The live feed fills the buffer. Each mark is placed at its report time, not when it arrived.</p>
+        <p id="buffer-gap-count">0 buses waiting or missing</p>
+        <ul id="buffer-gap-details" aria-label="Bus report gaps" hidden></ul>
+      </section>
+      <div class="notes">
+        <p>A square means the latest report for the displayed time places the bus at an MBTA stop.
+          It does not show exactly when the bus stopped or left.
+          Trails join up to one minute of recent reports without crossing report gaps.
+          These straight lines are not the bus’s exact path or a prediction.</p>
+        <p>Smooth animates between reports at their original pace. Live eases briefly to each new report.
+          Report gaps don’t indicate service status.</p>
+        <p>Vehicle reports and route shapes: <a href="https://www.mass.gov/orgs/massachusetts-department-of-transportation">MassDOT</a>
+          via the <a href="https://www.mbta.com/developers/v3-api">MBTA V3 API</a>.
+          <a href="https://cdn.mbta.com/sites/default/files/2023-08/mbta-massdot-develop-license-agreement.pdf">Data license</a>.
+        </p>
+      </div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
