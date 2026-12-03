@@ -18,7 +18,8 @@ The buffer strip shows the selected 30- or 60-second window from **Map
 time** to **Now**. Marks are queued reports placed by their observation
 times, not their arrival times. The counts show how many reports and
 distinct buses are queued, and which buses are waiting for a usable next
-report or were omitted from a successful poll. The incoming feed status
+report or were omitted from a successful poll. Open **Gap details** to
+see the per-bus details when there are gaps. The incoming feed status
 separately reports a working, empty, stale or failed feed.
 
 Blue squares indicate that the latest report at the displayed time puts the
