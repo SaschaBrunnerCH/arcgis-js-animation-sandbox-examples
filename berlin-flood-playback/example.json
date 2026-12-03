@@ -12,14 +12,14 @@
   "understand": {
     "why": "One sampled depth field and one fixed threshold make the top-down colors and the height of the indexed 3D water surface explain the same changes.",
     "data": "UrbanFloodCast v3 Berlin I design-storm simulation: one terrain plane and 25 depth planes in metres, cropped to 104 by 80 cells at one metre and repacked from the source float32 TIFFs. The fixed NoData mask is separate from dry terrain.",
-    "time": "Two model hours with a saved frame every five minutes. Exact holds the latest saved frame; Smooth linearly blends adjacent depths with no change to the clock.",
+    "time": "Two model hours with a saved frame every five minutes. Smooth is the default and linearly blends adjacent depths. Exact holds the latest saved frame.",
     "change": "Adjust playback speed in src/main.ts or the shared depth scale and threshold in src/playback.ts. Keep the 2D canvas and the mesh on the same sampled state."
   },
   "notices": [
     {
       "kind": "warning",
       "title": "Simulation and visual interpolation",
-      "message": "A hypothetical rainstorm, not observations or a forecast. Smooth adds display states, not solver output. The grid has no verified geographic placement."
+      "message": "A hypothetical rainstorm, not observations or a forecast. Smooth adds display states, not solver output. Buildings are illustrative, and the grid has no verified geographic placement."
     },
     {
       "kind": "warning",

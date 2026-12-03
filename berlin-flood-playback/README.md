@@ -22,16 +22,19 @@ uses WebGL2 and has no basemap, elevation service or API key. RenderNode is
 experimental and may change between SDK versions. Open the demo over HTTPS
 or localhost so Web Crypto can verify each crop's SHA-256 before playback.
 
-The demo opens paused in **Exact** at `00:00:00`. **Play** advances the
+The demo opens paused in **Smooth** at `00:00:00`. **Play** advances the
 shared elapsed model clock at four model minutes per real second, in whole
 model seconds. Exact holds the preceding saved field; **Smooth** linearly
 blends the two adjacent saved depths. Seek with the slider (including arrow
 keys and Home/End), which pauses playback. Change modes without moving the
 clock; for example, compare the modes
 at `00:07:30` and then at the saved `00:10:00` stop. **Reset** pauses and restores
-Exact at `00:00:00`. Playback holds at `02:00:00`; **Replay** starts the current
+Smooth at `00:00:00`. Playback holds at `02:00:00`; **Replay** starts the current
 mode from zero. Reduced motion disables continuous playback, not seeking or
 comparing modes.
+
+The tilted 3D view adds illustrative buildings for scale. They are not actual
+Berlin footprints, do not affect the model depths, and are not drawn in 2D.
 
 ## How both views agree
 

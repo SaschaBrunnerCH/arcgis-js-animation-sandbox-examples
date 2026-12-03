@@ -14,7 +14,7 @@ import {
   DEPTH_SCALE, DRY, NO_DATA, decodeFixture, formatTime, selectSample, updateDepth,
   type Fixture, type Mode, type Sample,
 } from "./playback.ts";
-import { makeTerrain, spatialReference } from "./terrain.ts";
+import { makeSite, spatialReference } from "./terrain.ts";
 import { WaterNode } from "./water-node.ts";
 
 esriConfig.request.useIdentity = false;
@@ -32,9 +32,10 @@ const status = document.querySelector<HTMLParagraphElement>("#status")!;
 const preference = matchMedia("(prefers-reduced-motion: reduce)");
 
 const modelSecondsPerSecond = 240;
+const defaultMode: Mode = "smooth";
 const lifetime = new AbortController();
 let animation: number | undefined;
-let mode: Mode = "exact";
+let mode: Mode = defaultMode;
 let seconds = 0;
 let current: Sample | undefined;
 
@@ -117,7 +118,7 @@ async function setup(fixture: Fixture) {
   scene.addEventListener("webglcontextlost", (error) => {
     fail("The 3D scene lost its WebGL context.", error);
   }, { ...options, capture: true });
-  const terrain = makeTerrain(grid);
+  const site = makeSite(grid, fixture);
   scene.spatialReference = spatialReference;
   scene.environment = new Environment({
     background: { type: "color", color: [...NO_DATA, 1] },
@@ -125,7 +126,7 @@ async function setup(fixture: Fixture) {
     atmosphereEnabled: false,
     lighting: { type: "virtual" },
   });
-  scene.map = new ArcGISMap({ ground: { layers: [], opacity: 0 }, layers: [terrain] });
+  scene.map = new ArcGISMap({ ground: { layers: [], opacity: 0 }, layers: [site] });
   await scene.componentOnReady();
   lifetime.signal.throwIfAborted();
   const { view } = scene;
@@ -135,12 +136,12 @@ async function setup(fixture: Fixture) {
   await view.when();
   lifetime.signal.throwIfAborted();
   view.camera = new Camera({
-    position: new Point({ x: 0, y: -101, z: 108, spatialReference }),
-    heading: 0,
-    tilt: 45,
+    position: new Point({ x: 68, y: -118, z: 88, spatialReference }),
+    heading: 330,
+    tilt: 60,
     fov: 54,
   });
-  await view.whenLayerView(terrain);
+  await view.whenLayerView(site);
   await whenOnce(() => !view.updating, options);
   lifetime.signal.throwIfAborted();
   view.addHandles(watch(() => view.size, ([width, height]) => {
@@ -152,11 +153,11 @@ async function setup(fixture: Fixture) {
 
   const origin = renderCoordinateTransformAt(view, [0, 0, 0], spatialReference, new Float64Array(16));
   if (!origin) throw new Error("Could not register the water mesh in the local SceneView.");
+  const syncMode = () => { (mode === "smooth" ? smooth : exact).checked = true; };
   node = new WaterNode(view, origin, grid, depths, () => {
     if (lifetime.signal.aborted) return;
     window.clearTimeout(timeout);
-    exact.checked = mode === "exact";
-    smooth.checked = mode === "smooth";
+    syncMode();
     status.dataset.phase = "ready";
     controls.disabled = false;
     present(0);
@@ -181,8 +182,8 @@ async function setup(fixture: Fixture) {
   }
   reset.addEventListener("click", () => {
     pause();
-    mode = "exact";
-    exact.checked = true;
+    mode = defaultMode;
+    syncMode();
     present(0);
   }, options);
   play.addEventListener("click", () => {
