@@ -1,30 +1,18 @@
-:root {
-  font: 16px/1.5 system-ui, sans-serif;
-  color: #172f36;
-  background: #f0f3ee;
-  --calcite-color-brand: #08747a;
-  --calcite-color-brand-hover: #075e61;
-}
+@import "./example-theme.css";
 
-body { margin: 0; }
-main { max-width: 76rem; margin-inline: auto; padding: 1.25rem clamp(1rem, 3vw, 2.5rem); }
-header { margin-bottom: 1rem; }
-h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.4rem); line-height: 1.18; }
-header p { margin: .4rem 0 0; }
-.eyebrow { margin: 0 0 .45rem; color: #30605c; font-size: .79rem; letter-spacing: .09em; text-transform: uppercase; }
-arcgis-scene { display: block; width: 100%; height: clamp(22rem, 62vh, 42rem); background: #e6ede7; }
-@media (max-width: 40rem) and (orientation: portrait) {
-  arcgis-scene { height: auto; aspect-ratio: 1; max-height: 62vh; }
+/* Leave room for the Time Bar's date bubble above the track, clear of attribution. */
+.demo-panel { padding-block-start: 1.625rem; }
+.people-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin-block-start: .5rem; }
+.people-controls label { font-weight: 600; }
+.people-controls input { flex: 1 1 8rem; min-inline-size: 0; max-inline-size: 17rem; margin-inline: 0; }
+.people-controls output { min-inline-size: 3ch; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 23rem) {
+  .demo-shell { padding-inline: .5rem; }
+  arcgis-time-bar {
+    display: block;
+    margin-inline: -.75rem;
+    --calcite-action-bar-items-space: .125rem;
+  }
+  arcgis-time-bar-slider { --calcite-spacing-md: .625rem; }
 }
-.panel { background: white; border: 1px solid #b9ccc6; padding: 1rem; }
-.controls { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem .85rem; }
-.controls label { font-weight: 600; }
-.controls output { min-width: 7.5rem; font-variant-numeric: tabular-nums; }
-button { font: inherit; padding: .35rem .65rem; min-width: 4.7rem; }
-input[type="range"] { flex: 1 1 10rem; accent-color: #08747a; }
-.people-controls { margin-block-start: .75rem; }
-.people-controls input { flex: 0 1 17rem; }
-.people-controls output { min-width: 2ch; }
-:is(button, input):focus-visible { outline: 2px solid #075e61; outline-offset: 3px; }
-#status { margin: .6rem 0 0; color: #3a5756; }
-.note { margin-block: .65rem 0; font-size: .88rem; color: #435d5b; }
