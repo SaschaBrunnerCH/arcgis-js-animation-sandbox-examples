@@ -19,6 +19,8 @@ Open the localhost URL printed by Vite. Run `pnpm check`, `pnpm test`, and
 `pnpm build` to validate; serve that build with `pnpm preview`. The example
 uses the `@arcgis/create` Vite/TypeScript template's map-component integration,
 adapted to `arcgis-scene` with ArcGIS core and components pinned to 5.2.9.
+The shared light stylesheet is packaged as `src/example-theme.css` so the
+standalone example and catalog use the same styles.
 
 Drag the globe on either side to explore and scroll or pinch to zoom between
 regional and globe views. Drag the divider to reveal more of a month. When the

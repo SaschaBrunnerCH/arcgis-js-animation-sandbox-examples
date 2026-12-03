@@ -1,6 +1,5 @@
 import "./style.css";
 import "@arcgis/map-components/components/arcgis-scene";
-import "@esri/calcite-components/components/calcite-shell";
 import Basemap from "@arcgis/core/Basemap.js";
 import Camera from "@arcgis/core/Camera.js";
 import ArcGISMap from "@arcgis/core/Map.js";

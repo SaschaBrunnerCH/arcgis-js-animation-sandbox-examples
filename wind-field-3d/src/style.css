@@ -1,66 +1,17 @@
-:root {
-  color-scheme: light;
-  font: 16px/1.5 system-ui, sans-serif;
-  color: #172f36;
-  background: #f0f3ee;
-  accent-color: #08747a;
-  --calcite-color-brand: #08747a;
-  --calcite-color-brand-hover: #075e61;
-}
+@import "./example-theme.css";
 
-* { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
-body {
-  margin: 0;
-  background: #f0f3ee;
-}
-
-calcite-shell {
-  --calcite-shell-background-color: #f0f3ee;
-}
-
-main {
-  max-width: 76rem;
-  margin-inline: auto;
-  padding: 1.25rem clamp(1rem, 3vw, 2.5rem);
-}
-
-h1,
-h2,
-p,
 figure {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  min-inline-size: 0;
   margin: 0;
 }
 
-header p:last-child {
-  margin-top: .35rem;
-}
-
-header { margin-bottom: 1rem; }
-
-h1 {
-  font-size: clamp(1.7rem, 4vw, 2.4rem);
-  line-height: 1.18;
-}
-
-.eyebrow {
-  color: #30605c;
-  font-size: .79rem;
-  letter-spacing: .09em;
-  margin-bottom: .45rem;
-  text-transform: uppercase;
-}
-
-a:focus-visible,
 #divider:has(:focus-visible) {
-  outline: 2px solid #075e61;
+  outline: 2px solid var(--calcite-color-focus);
   outline-offset: 3px;
-}
-
-figure {
-  border: 1px solid #b9ccc6;
-  background: #fff;
 }
 
 figcaption {
@@ -68,7 +19,7 @@ figcaption {
   grid-template-columns: 1fr auto 1fr;
   align-items: baseline;
   gap: .5rem;
-  padding: .45rem .75rem;
+  padding-block-end: .25rem;
 }
 
 .january-caption, .july-caption { grid-row: 1; }
@@ -78,7 +29,7 @@ figure:has(#view[data-visible-month="january"]) .july-caption,
 figure:has(#view[data-visible-month="july"]) .january-caption,
 figure:has(#view:is([data-visible-month], [data-comparison-mode="unavailable"])) figcaption small { display: none; }
 figcaption small { font-weight: 400; }
-figcaption :is(small, span), #instructions, #fallback-instructions { color: #435d5b; }
+figcaption :is(small, span), #instructions, #fallback-instructions { color: var(--calcite-color-text-2); }
 #pressure {
   grid-column: 2;
   grid-row: 1;
@@ -87,8 +38,8 @@ figcaption :is(small, span), #instructions, #fallback-instructions { color: #435
 }
 
 :is(#instructions, #fallback-instructions) {
-  padding: 0 .75rem .45rem;
-  font-size: .88rem;
+  margin: 0 0 .45rem;
+  font-size: .875rem;
 }
 
 #view {
@@ -96,8 +47,6 @@ figcaption :is(small, span), #instructions, #fallback-instructions { color: #435
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  height: clamp(23rem, 60vh, 40rem);
-  background: #e6ede7;
 }
 
 #view arcgis-scene, #january-mask {
@@ -111,7 +60,7 @@ figcaption :is(small, span), #instructions, #fallback-instructions { color: #435
 #january-mask {
   overflow: hidden;
   clip-path: inset(0 calc(100% - var(--split)) 0 0);
-  background: #e6ede7;
+  background: inherit;
   pointer-events: none;
 }
 
@@ -135,13 +84,14 @@ figcaption :is(small, span), #instructions, #fallback-instructions { color: #435
   width: 2px;
   transform: translateX(-50%);
   background: white;
-  box-shadow: 0 0 0 1px #172f36;
+  box-shadow: 0 0 0 1px var(--calcite-color-text-1);
   pointer-events: none;
 }
 
 #view:is([data-visible-month], [data-comparison-mode="unavailable"]) .seam { display: none; }
 
 #divider {
+  box-sizing: border-box;
   position: absolute;
   z-index: 1;
   top: 50%;
@@ -153,11 +103,11 @@ figcaption :is(small, span), #instructions, #fallback-instructions { color: #435
   gap: .3rem;
   width: 3rem;
   height: 2.75rem;
-  border: 1px solid #08747a;
+  border: 1px solid var(--calcite-color-brand);
   border-radius: 2rem;
   box-shadow: 0 0 0 1px white;
   background: white;
-  color: #075e61;
+  color: var(--calcite-color-text-link);
   font-size: 1.4rem;
   font-weight: 700;
   cursor: ew-resize;
@@ -176,6 +126,7 @@ figcaption :is(small, span), #instructions, #fallback-instructions { color: #435
 }
 
 #view-wait {
+  box-sizing: border-box;
   position: absolute;
   z-index: 2;
   bottom: 4.5rem;
@@ -185,19 +136,21 @@ figcaption :is(small, span), #instructions, #fallback-instructions { color: #435
   align-items: center;
   gap: .5rem;
   padding: .35rem .65rem;
-  border: 1px solid #b9ccc6;
-  background: #fff;
-  color: #172f36;
+  border: 1px solid var(--calcite-color-border-1);
+  border-radius: 4px;
+  background: var(--calcite-color-surface-2);
+  color: var(--calcite-color-text-1);
   font-size: .88rem;
   pointer-events: none;
 }
 
 #view-wait::before {
   content: "";
+  box-sizing: border-box;
   flex: 0 0 .9rem;
   height: .9rem;
-  border: 2px solid #b9ccc6;
-  border-top-color: #08747a;
+  border: 2px solid var(--calcite-color-border-1);
+  border-top-color: var(--calcite-color-brand);
   border-radius: 50%;
 }
 
@@ -209,27 +162,24 @@ figcaption :is(small, span), #instructions, #fallback-instructions { color: #435
 
 .statuses {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: .25rem 1rem;
-  margin-top: .55rem;
-  color: #3a5756;
-  font-size: .88rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: .125rem 1rem;
 }
 
+.statuses p { margin: 0; }
 .statuses [data-phase="error"] { color: #8d2914; }
 
 .notes {
   display: grid;
   grid-template-columns: minmax(13rem, 18rem) 1fr;
   align-items: center;
-  gap: .7rem 1.5rem;
-  margin-top: .8rem;
-  font-size: .9rem;
+  gap: .375rem 1.5rem;
+  margin-top: .5rem;
+  font-size: .875rem;
 }
 
-.notes h2 {
-  font-size: .9rem;
-}
+.notes :is(h2, p) { margin: 0; }
+.notes h2 { font-size: inherit; }
 
 #speeds {
   position: relative;
@@ -250,21 +200,11 @@ figcaption :is(small, span), #instructions, #fallback-instructions { color: #435
   background: linear-gradient(90deg, var(--ramp, #1b57a6, #981c57));
 }
 
-.credits {
-  margin: .35rem 0 .65rem;
-  color: #435d5b;
-  font-size: .75rem;
-}
-
-a {
-  color: #075e61;
-}
-
-@media (max-width: 40rem) and (orientation: portrait) {
-  #view {
-    height: auto;
-    aspect-ratio: 1;
-    max-height: 62vh;
+@media (max-width: 40rem) {
+  #view-wait {
+    bottom: calc(50% + 1.75rem);
+    padding-block: .15rem;
+    line-height: 1.15;
   }
 
   .notes { grid-template-columns: 1fr; }
