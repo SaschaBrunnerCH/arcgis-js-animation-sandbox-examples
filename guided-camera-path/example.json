@@ -23,5 +23,5 @@
     }
   ],
   "excerpt": "src/path.ts",
-  "files": ["src/main.ts", "src/path.ts", "src/style.css", "test/path.test.ts"]
+  "files": ["src/main.ts", "src/path.ts", "src/style.css", "src/example-theme.css", "test/path.test.ts"]
 }

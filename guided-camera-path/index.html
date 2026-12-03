@@ -8,14 +8,14 @@
     <title>Guided 3D Camera Path</title>
     <link rel="icon" href="data:;base64,=" />
   </head>
-  <body>
-    <main>
-      <header>
+  <body class="demo-page">
+    <main class="demo-shell">
+      <header class="demo-heading">
         <h1>Guided 3D Camera Path</h1>
         <p>Fly toward the Eiger, then arc around its north face. The camera follows seven authored waypoints.</p>
       </header>
-      <arcgis-scene id="view" viewing-mode="global" aria-label="3D globe centered on the Eiger"></arcgis-scene>
-      <div class="flight">
+      <arcgis-scene id="view" class="demo-view" viewing-mode="global" aria-label="3D globe centered on the Eiger"></arcgis-scene>
+      <div class="demo-panel flight">
         <section aria-label="Camera playback">
           <div class="controls">
             <button type="button" id="playback" disabled>Play</button>
@@ -25,8 +25,7 @@
           <label class="seek" for="seek">Camera time
             <input id="seek" type="range" min="0" max="0" step="0.1" value="0" disabled />
           </label>
-          <p id="status" role="status">Loading the 3D scene…</p>
-          <p class="hint">Camera time is independent of any data animation. Manual scene navigation pauses the flight.</p>
+          <p id="status" class="demo-status" role="status">Loading the 3D scene…</p>
         </section>
         <figure>
           <figcaption>Camera route · north up</figcaption>
@@ -36,6 +35,10 @@
           </svg>
         </figure>
       </div>
+      <footer class="demo-credit">
+        <p>Camera time is independent of any data animation. Manual scene navigation pauses the flight.</p>
+        <p>Esri <a href="https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer">World Imagery</a> and <a href="https://elevation3d.arcgis.com/arcgis/rest/services/WorldElevation3D/Terrain3D/ImageServer">World Elevation</a>.</p>
+      </footer>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
