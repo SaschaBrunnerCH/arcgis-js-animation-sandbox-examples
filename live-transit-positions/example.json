@@ -1,0 +1,41 @@
+{
+  "id": "live-transit-positions",
+  "title": "Live buses across Boston",
+  "summary": "Watch buses on five MBTA routes move between timestamped reports on a short buffer, or switch to Live to compare.",
+  "location": "Boston, Brookline, and Cambridge",
+  "view": "2d",
+  "technique": "interpolation",
+  "useCase": "track-live-positions",
+  "dataType": "timestamped-positions",
+  "motion": "Smooth animates between bus reports; Live glides on receipt. Blue squares mark reported stops, blue trails connect recent reports, and muted lines show published routes.",
+  "avoidWhen": "Avoid it for trip planning, exact paths, or estimating where a bus is now between reports.",
+  "understand": {
+    "why": "Delay playback so two accepted observations can bracket map time, and compare that continuous motion with Live's short moves on receipt.",
+    "data": "MassDOT vehicle reports and published route geometry from the official MBTA V3 Vehicles and Shapes endpoints, filtered to routes 1, 15, 23, 28, and 66.",
+    "time": "Both modes poll every 15 seconds while visible. Smooth plays 60 seconds behind Now by default, with a 30-second option. Reduced motion steps at report times.",
+    "change": "Adjust the route and initial extent in src/main.ts, the gap and hold limits in src/buffer.ts, or Live easing in src/vehicles.ts."
+  },
+  "notices": [
+    {
+      "kind": "info",
+      "title": "Observed positions, illustrative movement",
+      "message": "Dashed lines show published routes. The animation joins reported positions for illustration and does not snap to those lines or predict the bus's path."
+    },
+    {
+      "kind": "info",
+      "title": "Report gaps and feed issues are different",
+      "message": "The strip plots report times, not arrival times. Smooth playback never bridges omissions or gaps over 45 seconds. Without a usable next report, a marker is held for up to 30 seconds at map time. Empty reports do not indicate service status."
+    }
+  ],
+  "excerpt": "src/buffer.ts",
+  "files": [
+    "src/buffer.ts",
+    "src/main.ts",
+    "src/route-shapes.ts",
+    "src/style.css",
+    "src/vehicles.ts",
+    "test/buffer.test.ts",
+    "test/route-shapes.test.ts",
+    "test/vehicles.test.ts"
+  ]
+}

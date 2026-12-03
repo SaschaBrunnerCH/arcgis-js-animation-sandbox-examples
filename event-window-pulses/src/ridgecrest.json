@@ -1,0 +1,74 @@
+[
+  {
+    "id": "ci38443183",
+    "network": "ci",
+    "type": "earthquake",
+    "magnitude": 6.4,
+    "magnitude_type": "mw",
+    "occurred_ms": 1562261629000,
+    "updated_ms": 1796142666263,
+    "longitude": -117.5038333,
+    "latitude": 35.7053333,
+    "depth_km": 10.5
+  },
+  {
+    "id": "ci38443191",
+    "network": "ci",
+    "type": "earthquake",
+    "magnitude": 4.49,
+    "magnitude_type": "mlr",
+    "occurred_ms": 1562261701660,
+    "updated_ms": 1796142485254,
+    "longitude": -117.5671667,
+    "latitude": 35.644,
+    "depth_km": 4.64
+  },
+  {
+    "id": "ci37218988",
+    "network": "ci",
+    "type": "earthquake",
+    "magnitude": 4.28,
+    "magnitude_type": "mlr",
+    "occurred_ms": 1562261752170,
+    "updated_ms": 1569508200040,
+    "longitude": -117.5061667,
+    "latitude": 35.687,
+    "depth_km": 1.6
+  },
+  {
+    "id": "ci37218996",
+    "network": "ci",
+    "type": "earthquake",
+    "magnitude": 4.01,
+    "magnitude_type": "mlr",
+    "occurred_ms": 1562261845640,
+    "updated_ms": 1590022345314,
+    "longitude": -117.4575,
+    "latitude": 35.6758333,
+    "depth_km": 15.82
+  },
+  {
+    "id": "ci38443231",
+    "network": "ci",
+    "type": "earthquake",
+    "magnitude": 4.13,
+    "magnitude_type": "mlr",
+    "occurred_ms": 1562262018520,
+    "updated_ms": 1796143263868,
+    "longitude": -117.5101667,
+    "latitude": 35.707,
+    "depth_km": 8.66
+  },
+  {
+    "id": "ci38443535",
+    "network": "ci",
+    "type": "earthquake",
+    "magnitude": 4.23,
+    "magnitude_type": "mlr",
+    "occurred_ms": 1562264879440,
+    "updated_ms": 1796143743871,
+    "longitude": -117.5521667,
+    "latitude": 35.745,
+    "depth_km": 6.64
+  }
+]

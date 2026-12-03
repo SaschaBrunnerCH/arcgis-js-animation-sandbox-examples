@@ -1,0 +1,40 @@
+{
+  "id": "daylight-time-lapse",
+  "title": "A day in Brest",
+  "summary": "Sweep through a summer day and watch real building footprints cast changing simulated shadows around Place de la Liberté.",
+  "location": "Place de la Liberté, Brest, France",
+  "view": "3d",
+  "technique": "environment-time",
+  "useCase": "animate-environment",
+  "dataType": "scenario-clock",
+  "motion": "Playback changes the sun, not the camera. Shadows shorten toward solar noon and lengthen again on the opposite side as the sun moves west. You can explore the scene at any time or use Home to restore the opening view. Turning off object shadows does not change the sun time.",
+  "avoidWhen": "Use a solar analysis model for measured solar energy, surveyed buildings, or terrain occlusion. Use virtual lighting instead when you want lighting to follow a moving camera rather than a date.",
+  "understand": {
+    "why": "SceneView SunLighting uses the date and time to place the simulated sun. Changing the UTC instant, rather than the camera, isolates what happens to light and object shadows.",
+    "data": "Real IGN BD TOPO building footprints and reported heights, redistributed under Licence Ouverte 2.0. The footprints extrude above a flat schematic base; no real terrain or roof mesh is used.",
+    "time": "A four-second sweep covers 07:30–17:30 UTC on 21 June 2026. Start paused; scrub at one-minute intervals. Camera-based solar-time tracking is off.",
+    "change": "Edit the presets and UTC window in src/timeline.ts or normalize a different licensed IGN BD TOPO extract like src/brest-buildings.json."
+  },
+  "notices": [
+    {
+      "kind": "info",
+      "title": "Simplified real buildings on flat ground",
+      "message": "The footprints and heights are real source attributes. Roof shape and terrain are not modeled, so the resulting shadows are illustrative."
+    },
+    {
+      "kind": "warning",
+      "title": "Illustrative lighting, not a solar measurement",
+      "message": "The app shows SDK lighting in a WebGL2 scene. It does not measure sunlight, irradiance, or real-world obstruction."
+    }
+  ],
+  "excerpt": "src/lighting.ts",
+  "files": [
+    "src/main.ts",
+    "src/style.css",
+    "src/lighting.ts",
+    "src/site.ts",
+    "src/brest-buildings.json",
+    "src/timeline.ts",
+    "test/daylight.test.ts"
+  ]
+}

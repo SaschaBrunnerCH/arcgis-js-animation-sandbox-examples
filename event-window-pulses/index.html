@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="example-digest" content="standalone" />
+    <link rel="stylesheet" href="https://js.arcgis.com/5.2.9/@arcgis/core/assets/esri/themes/light/main.css" />
+    <link rel="icon" href="data:;base64,=" />
+    <title>Ridgecrest · A Mojave earthquake atlas</title>
+  </head>
+  <body>
+    <main id="demo" data-map-state="loading" data-depth-state="loading">
+      <header>
+        <p class="eyebrow">Mojave earthquake atlas · 04 July 2019</p>
+        <h1>Ridgecrest: after the M6.4</h1>
+        <p>Replay the M6.4 and five more earthquakes over 55 minutes. Compare their epicenters and depths in the USGS catalog.</p>
+      </header>
+      <section class="replay" aria-label="Earthquake timeline">
+        <div class="readout">
+          <button type="button" class="primary" id="playback" disabled>Play</button>
+          <label for="seek">Replay time <time id="clock">17:33:49 UTC</time></label>
+          <span id="event-count">1 of 6 earthquakes</span>
+          <button type="button" id="reset" disabled>Reset</button>
+        </div>
+        <div class="track">
+          <input id="seek" type="range" min="0" max="1000" step="1000" value="1000" disabled />
+          <div id="ticks" aria-hidden="true"></div>
+        </div>
+        <p id="status" role="status">Loading 2D atlas…</p>
+      </section>
+      <div class="view-modes" role="group" aria-label="Atlas view">
+        <button type="button" data-view="compare" aria-pressed="true" aria-controls="panels">Compare</button>
+        <button type="button" data-view="epicenters" aria-pressed="false" aria-controls="panels">2D Epicenters</button>
+        <button type="button" data-view="depth" aria-pressed="false" aria-controls="panels">3D Depth</button>
+      </div>
+      <p id="depth-status" role="status">Loading depth view… Switch to 2D Epicenters to play while it loads.</p>
+      <div id="panels" class="panels" data-view-mode="compare">
+        <section id="epicenter-panel">
+          <h2>01 · Epicenters <small>Map view</small></h2>
+          <arcgis-map id="view" aria-label="Mojave relief map and recorded epicenters">
+            <arcgis-zoom slot="top-left"></arcgis-zoom>
+            <arcgis-home slot="top-left"></arcgis-home>
+          </arcgis-map>
+        </section>
+        <section id="depth-panel">
+          <h2>02 · Depth cutaway <small>Schematic 0–20 km</small></h2>
+          <div id="depth" aria-label="Three-dimensional schematic of earthquake depths beneath a Mojave relief map"></div>
+        </section>
+      </div>
+      <section class="details" aria-label="Legend and recorded events">
+        <p class="legend"><span>●</span> Larger dot = larger magnitude <span class="next-key">◎</span> Amber ripples = new event <span class="selected-key">◎</span> Teal = selected <span class="next-key">┃</span> Tall tick = next event</p>
+        <div id="events" aria-label="Select a recorded earthquake"></div>
+        <p id="event-detail">Select a recorded earthquake to highlight it in both views.</p>
+        <p>Ripples mark when each quake occurred, not shaking intensity or how far it was felt. USGS catalog depth is positive down. The cutaway’s 0 km plane is schematic, not the land surface or a local vertical datum. Historical subset, not a warning.</p>
+        <p class="credit">Earthquakes: <a href="https://earthquake.usgs.gov/data/comcat/">USGS</a> and <a href="https://earthquake.usgs.gov/data/comcat/contributor/ci/">Southern California Seismic Network</a>. Relief: Esri World Hillshade.</p>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

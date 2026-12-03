@@ -1,0 +1,49 @@
+:root { color-scheme: light; font-family: system-ui, sans-serif; color: #242d2b; background: #f3efe6; }
+body { margin: 0; }
+main { max-width: 76rem; margin: auto; padding: clamp(.6rem, 2vw, 1.5rem); }
+header, section { min-width: 0; }
+p { margin: .25rem 0; line-height: 1.35; }
+h1 { margin: .12rem 0; font: bold clamp(1.7rem, 3.2vw, 2.8rem) Georgia, serif; }
+.eyebrow, h2 { font-size: .79rem; letter-spacing: .095em; text-transform: uppercase; }
+.eyebrow { color: #674b39; font-weight: 750; }
+.replay, .details { background: #fffaf1; border: 1px solid #d5c9b8; border-radius: .45rem; padding: .5rem .65rem; margin-block: .65rem; font-size: .82rem; }
+.readout, #events { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; }
+.readout time { font-weight: 750; font-variant-numeric: tabular-nums; }
+#event-count { margin-inline-start: auto; }
+.track { position: relative; }
+#seek { width: 100%; margin: .2rem 0 .45rem; accent-color: #9c3c2c; }
+#ticks { position: absolute; inset: auto .5rem .25rem; pointer-events: none; }
+#ticks i { position: absolute; bottom: -.3rem; width: 2px; height: 5px; background: #997e6c; }
+#ticks [data-occurred="true"] { background: #9c3c2c; }
+#ticks [data-next="true"] { width: 3px; height: 9px; background: #98500f; }
+button { font: inherit; border: 1px solid #9a8171; background: #fffaf1; color: inherit; border-radius: .28rem; min-height: 1.85rem; padding: .15rem .5rem; }
+button:not(:disabled) { cursor: pointer; }
+.primary, #events [aria-pressed="true"] { background: #933629; color: white; border-color: #933629; }
+:focus-visible { outline: 2px solid #247074; outline-offset: 3px; }
+:disabled { opacity: .6; }
+.view-modes { display: flex; flex-wrap: wrap; gap: .3rem; margin-block: 0 .4rem; font-size: .82rem; }
+.view-modes [aria-pressed="true"] { background: #1d5e64; color: white; border-color: #1d5e64; }
+.panels { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; }
+.panels:not([data-view-mode="compare"]) { grid-template-columns: 1fr; }
+.panels[data-view-mode="depth"] #depth-panel { width: min(100%, 42rem); margin-inline: auto; }
+/* Keep the inactive ArcGIS view sized during initialization without exposing its controls. */
+.panels > [inert] { position: absolute; inset: 0; visibility: hidden; }
+h2 { margin: 0 0 .3rem; display: flex; justify-content: space-between; gap: .3rem; }
+h2 small { text-transform: none; letter-spacing: normal; font-size: .72rem; color: #65564b; }
+#view, #depth { height: clamp(17rem, 48dvh, 29rem); background: #e8dfce; border: 1px solid #c8b7a5; border-radius: .35rem; overflow: hidden; box-sizing: border-box; }
+#view { display: block; }
+#depth-status { margin-block: .4rem; padding: .45rem; background: #fffaf1; border-radius: .3rem; font-size: .85rem; }
+.legend { font-weight: 650; }
+.legend span { color: #933629; margin-inline: .22em; }
+.legend .selected-key { color: #1d5e64; }
+.legend .next-key { color: #98500f; }
+#events { margin-block: .35rem; }
+#event-detail { min-height: 1.15em; font-weight: 700; }
+.credit { color: #554f43; font-size: .75rem; }
+a { color: #1d5e64; }
+@media (max-width: 650px) {
+  .panels { grid-template-columns: 1fr; }
+  #view, #depth { height: clamp(10rem, 22dvh, 17rem); }
+  .panels[data-view-mode="compare"] #depth { min-height: min(20rem, 48vw); }
+  .panels:not([data-view-mode="compare"]) :is(#view, #depth) { height: clamp(13rem, 38dvh, 23rem); }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "signed-network-flow",
+  "title": "Electricity across European borders",
+  "summary": "Compare measured electricity flow on selected European interfaces, including a France–Switzerland reversal drawn with native CIM arrows.",
+  "location": "Selected national electricity interfaces in Europe",
+  "view": "2d",
+  "technique": "native-cim",
+  "useCase": "show-direction",
+  "dataType": "directed-network-state",
+  "understand": {
+    "why": "The stored direction and geometry of each edge stay fixed. Choose one of two prebuilt arrow orientations by the sign of the reading, and use the absolute value to set line width.",
+    "data": "Frozen physical power reports from CH, DE, FR, ES, PL and NO (Energy-Charts.info, Fraunhofer ISE, CC BY 4.0). A documented source priority selects one value per border and interval. The overview is not complete coverage of Europe.",
+    "time": "Each 15-minute report applies from its start up to, but not including, the next boundary. France reverses at 08:00 UTC without interpolation. Native arrow motion is a separate, fixed-speed visual cue.",
+    "change": "Adjust marker speed and spacing in src/symbols.ts, or change the source/time range in src/energy-charts.json and the stable graph in src/network.ts."
+  },
+  "motion": "Arrows move along fixed links between countries. Select CH–FR and compare 07:45 with 08:00 UTC: blue arrows toward Switzerland reverse to orange arrows toward France, and the same stroke gets thinner.",
+  "avoidWhen": "Don't use it to imply travel speed, trace a physical conductor, infer flows between reports, or reconstruct a changing network topology.",
+  "notices": [
+    {
+      "kind": "info",
+      "title": "National interfaces, not conductor routes",
+      "message": "Locations are indicative and arrow speed is cartographic. The data measures aggregate physical power, not the movement of particles."
+    },
+    {
+      "kind": "info",
+      "title": "Sign convention",
+      "message": "Positive means flow from the first country in the border label toward the second. A reported zero is neutral; a missing reading is not zero."
+    }
+  ],
+  "excerpt": "src/symbols.ts",
+  "files": [
+    "src/main.ts",
+    "src/style.css",
+    "src/network.ts",
+    "src/energy-charts.json",
+    "src/timeline.ts",
+    "src/symbols.ts",
+    "test/flow.test.ts"
+  ]
+}
