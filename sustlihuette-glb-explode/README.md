@@ -25,9 +25,10 @@ text-only StackBlitz launcher does not support these binary assets.
 
 ## Model and technique
 
-The five Sustlihütte GLBs are unmodified, textured model parts, ordered
-basement through roof. Their metre-based,
-Y-up source coordinates share a single origin. The ArcGIS mesh loader converts
+The five unmodified, textured GLBs come from
+[Alpenverse's Sustlihütte](https://www.alpenverse.ch/sustlihuette/) and are
+ordered basement through roof. Their metre-based, Y-up source coordinates
+share a single origin. The ArcGIS mesh loader converts
 the up axis; the scene places all parts at 46.75169° N, 8.470733° E and uses
 2255.86 m as the supplied model datum.
 The extra 5 m per level is illustrative, not a feature of the actual hut.
