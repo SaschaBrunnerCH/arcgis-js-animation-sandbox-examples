@@ -178,7 +178,7 @@ async function setup(fixture: Fixture) {
     }));
     const camera = view.camera.clone();
     // The perspective slopes scale with tan(fov / 2); leave a margin around the actual crop.
-    camera.fov = 2 * Math.atan(Math.tan(camera.fov * Math.PI / 360) * fill / 0.86) * 180 / Math.PI;
+    camera.fov = 2 * Math.atan(Math.tan(camera.fov * Math.PI / 360) * fill / 0.94) * 180 / Math.PI;
     view.camera = camera;
     return { camera: view.camera.clone(), width, height };
   }
