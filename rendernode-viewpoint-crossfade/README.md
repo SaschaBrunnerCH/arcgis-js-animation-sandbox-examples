@@ -1,9 +1,22 @@
 # GPU Viewpoint Transitions · Utrecht
 
-Jump between Utrecht overview, Domplein, and Park Lepelenburg in a single
-interactive ArcGIS SceneView. The camera cuts rather than flies. Crossfade is
-the default; the selector offers all 17 Map Transition Lab choices, including
-Cut. Selecting an effect alone never plays it.
+Compare Domplein and Park Lepelenburg in a single interactive ArcGIS SceneView.
+Start at Domplein, choose **Effect** and **Duration**, then press **Play**.
+The button names the next jump and reverses direction after arrival.
+**Utrecht overview** is a separate action. After opening it or navigating
+freely, Play resumes the comparison from the view you actually see.
+
+The camera cuts rather than flies. Crossfade (0.80 s) is the default; the
+picker offers all 17 Map Transition Lab choices, including Cut. The duration
+range is 0.25–2 s and measures effect playback, not scene loading. Neither
+changing the effect or duration nor previewing an effect moves the camera.
+
+Matching presets reuse representative sample-map preview art from
+[`map-transition-lab`](../map-transition-lab) in `src/effect-thumbnails.json`.
+Pixelsort, Datamosh and JPEG Glitch have descriptions instead of the Lab's
+previews because they use different implementations here. The grouped picker
+supports pointer and keyboard selection. Browsers without popover support
+use a grouped native select.
 
 **Experimental API:** SceneView RenderNode is not stable and may change between
 SDK releases. This example uses ArcGIS Maps SDK for JavaScript **5.2.9** and
@@ -24,9 +37,9 @@ pnpm build
 ```
 
 Open the loopback URL Vite prints. The browser needs access to the ArcGIS
-services. Try a bookmark with Crossfade, switch to another preset, then return
-to the first bookmark. Pan or zoom once the status reports that the jump is
-finished. Turn on reduced motion and choose another bookmark for a direct cut.
+services. Try Play with Crossfade, switch to another preset, then Play again
+to return to Domplein. Try the overview, pan or zoom, and use Play to resume
+the comparison. Turn on reduced motion and Play again for a direct cut.
 
 ## How it works
 

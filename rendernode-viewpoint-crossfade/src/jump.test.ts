@@ -10,8 +10,8 @@ function harness(overrides: Partial<ConstructorParameters<typeof JumpController>
   const playing = Promise.withResolvers<void>();
   const playback = Promise.withResolvers<void>();
   const controller = new JumpController({
-    hold: (effect) => {
-      calls.push(`capture:${effect}`);
+    hold: (effect, durationMs) => {
+      calls.push(`capture:${effect}:${durationMs}`);
       return {
         captured: Promise.resolve(),
         play: () => {
@@ -32,20 +32,21 @@ function harness(overrides: Partial<ConstructorParameters<typeof JumpController>
 
 test("holds before navigation and rejects overlap until cleanup; another deliberate jump works", async () => {
   const { controller, calls, playing, finish } = harness();
-  const first = controller.jump("domplein", "crossfade", false);
+  const first = controller.jump("domplein", "crossfade", 250, false);
   await playing;
-  assert.deepEqual(await controller.jump("lepelenburg", "swipe", false), { kind: "busy" });
-  assert.deepEqual(calls, ["capturing", "capture:crossfade", "holding", "navigate:domplein", "at:domplein", "settle", "playing"]);
+  assert.deepEqual(await controller.jump("lepelenburg", "swipe", 2000, false), { kind: "busy" });
+  assert.deepEqual(calls, ["capturing", "capture:crossfade:250", "holding", "navigate:domplein", "at:domplein", "settle", "playing"]);
   finish();
   assert.deepEqual(await first, { kind: "played" });
-  assert.deepEqual(await controller.jump("lepelenburg", "swipe", false), { kind: "played" });
+  assert.deepEqual(await controller.jump("lepelenburg", "swipe", 2000, false), { kind: "played" });
+  assert.ok(calls.includes("capture:swipe:2000"));
   assert.deepEqual(calls.filter((call) => call.startsWith("close")), ["close:true", "close:true"]);
 });
 
 test("a settle deadline releases the hold and reports an incomplete transition", async () => {
   let settleSignal: AbortSignal | undefined;
   const { controller, calls } = harness({ settle: (signal) => { settleSignal = signal; return never(); } }, { ...fast, settle: 5 });
-  const result = await controller.jump("domplein", "crossfade", false);
+  const result = await controller.jump("domplein", "crossfade", 800, false);
   assert.equal(result.kind, "settle-timeout");
   assert.ok(settleSignal?.reason instanceof Deadline);
   assert.ok(!calls.includes("playing"));
@@ -62,21 +63,21 @@ test("a shader failure falls back to a real camera cut, not a reported effect", 
       close: async () => { closed++; },
     }),
   });
-  assert.deepEqual(await controller.jump("domplein", "jpeg", false), { kind: "effect-unavailable", error });
+  assert.deepEqual(await controller.jump("domplein", "jpeg", 800, false), { kind: "effect-unavailable", error });
   assert.ok(calls.includes("at:domplein"));
   assert.equal(closed, 1);
 });
 
 test("reduced motion skips allocation and ends active playback without overlapping cleanup", async () => {
   const { controller, calls, playing } = harness();
-  assert.deepEqual(await controller.jump("domplein", "crossfade", true), { kind: "reduced-motion" });
-  assert.ok(!calls.includes("capture:crossfade"));
-  const pending = controller.jump("overview", "crossfade", false);
+  assert.deepEqual(await controller.jump("domplein", "crossfade", 800, true), { kind: "reduced-motion" });
+  assert.ok(!calls.some((call) => call.startsWith("capture:")));
+  const pending = controller.jump("overview", "crossfade", 800, false);
   await playing;
   controller.reduceMotion();
   assert.deepEqual(await pending, { kind: "reduced-motion" });
   assert.equal(calls.filter((call) => call === "close:true").length, 1);
-  assert.deepEqual(await controller.jump("lepelenburg", "cut", false), { kind: "cut" });
+  assert.deepEqual(await controller.jump("lepelenburg", "cut", 800, false), { kind: "cut" });
 });
 
 test("a direct or newly requested reduced-motion cut does not wait for tiles", async () => {
@@ -84,8 +85,9 @@ test("a direct or newly requested reduced-motion cut does not wait for tiles", a
   const { controller, calls } = harness({
     settle: () => { settling.resolve(); return never(); },
   });
-  assert.deepEqual(await controller.jump("domplein", "cut", false), { kind: "cut" });
-  const pending = controller.jump("overview", "crossfade", false);
+  assert.deepEqual(await controller.jump("domplein", "cut", 800, false), { kind: "cut" });
+  assert.ok(!calls.some((call) => call.startsWith("capture:")));
+  const pending = controller.jump("overview", "crossfade", 800, false);
   await settling.promise;
   controller.reduceMotion();
   assert.deepEqual(await pending, { kind: "reduced-motion" });
@@ -95,12 +97,12 @@ test("a direct or newly requested reduced-motion cut does not wait for tiles", a
 
 test("interrupt preserves cause and skips redraw on a lost context", async () => {
   const { controller, calls, playing } = harness();
-  const pending = controller.jump("domplein", "crossfade", false);
+  const pending = controller.jump("domplein", "crossfade", 800, false);
   await playing;
   controller.interrupt("WebGL context was lost.", false);
   assert.deepEqual(await pending, { kind: "interrupted", error: new Error("WebGL context was lost.") });
   assert.equal(calls.at(-1), "close:false");
-  assert.deepEqual(await controller.jump("overview", "cut", false), { kind: "cut" });
+  assert.deepEqual(await controller.jump("overview", "cut", 800, false), { kind: "cut" });
 });
 
 test("rejected async cleanup reports a failure and allows the next jump", async () => {
@@ -113,9 +115,9 @@ test("rejected async cleanup reports a failure and allows the next jump", async 
       close: async () => { closed++; throw error; },
     }),
   });
-  assert.deepEqual(await controller.jump("domplein", "crossfade", false), { kind: "cleanup-failed", error });
+  assert.deepEqual(await controller.jump("domplein", "crossfade", 800, false), { kind: "cleanup-failed", error });
   assert.equal(closed, 1);
-  assert.deepEqual(await controller.jump("overview", "cut", false), { kind: "cut" });
+  assert.deepEqual(await controller.jump("overview", "cut", 800, false), { kind: "cut" });
 });
 
 test("renderer teardown during cleanup replaces success with an interruption", async () => {
@@ -128,7 +130,7 @@ test("renderer teardown during cleanup replaces success with an interruption", a
       close: () => { closing.resolve(); return closed.promise; },
     }),
   });
-  const result = controller.jump("domplein", "crossfade", false);
+  const result = controller.jump("domplein", "crossfade", 800, false);
   await closing.promise;
   controller.interrupt("The SceneView renderer was destroyed.", false);
   closed.resolve();

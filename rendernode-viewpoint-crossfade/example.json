@@ -1,7 +1,7 @@
 {
   "id": "rendernode-viewpoint-crossfade",
   "title": "GPU Viewpoint Transitions",
-  "summary": "Hold a Utrecht SceneView frame, cut to a bookmark, and reveal the new view with 17 choices inside the render graph.",
+  "summary": "Choose an effect and duration, then play the comparison between two Utrecht viewpoints inside the SceneView render graph.",
   "location": "Utrecht, Netherlands",
   "view": "3d",
   "technique": "rendernode",
@@ -12,8 +12,8 @@
   "understand": {
     "why": "An experimental RenderNode holds the previous frame on the same GPU context and mixes it with the live scene, without a second surface or reading pixels back.",
     "data": "Three bookmarks over the public Utrecht integrated mesh: Utrecht overview, Domplein and Park Lepelenburg. Imagery, terrain and mesh are loaded remotely.",
-    "time": "After a direct camera cut, the effect waits for the destination to settle; a timeout releases the hold and shows the live view.",
-    "change": "Choose an effect before selecting a bookmark. To use different cameras, edit src/bookmarks.ts; GPU effect implementations are in src/gpu-effects.ts."
+    "time": "The selected 0.25–2 s duration (default 0.80 s) measures the effect, not destination loading. If the scene takes too long to settle, the hold releases to show the live view.",
+    "change": "Start at Domplein. Set Effect and Duration, then press Play to alternate with Park Lepelenburg, or open Utrecht overview. Edit src/bookmarks.ts to compare different views and src/gpu-effects.ts for GPU effect implementations."
   },
   "notices": [
     { "kind": "warning", "title": "Experimental SceneView API", "message": "RenderNode can change between ArcGIS SDK releases; this example is pinned to 5.2.9." },
@@ -23,6 +23,8 @@
   "excerpt": "src/jump.ts",
   "files": [
     "src/bookmarks.ts",
+    "src/effect-picker.ts",
+    "src/effect-thumbnails.json",
     "src/gpu-effects.ts",
     "src/jump.test.ts",
     "src/jump.ts",

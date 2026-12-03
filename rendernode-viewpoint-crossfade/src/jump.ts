@@ -38,7 +38,7 @@ export interface HeldEffect {
 }
 
 interface JumpSteps {
-  hold(effect: AnimatedEffect): HeldEffect;
+  hold(effect: AnimatedEffect, durationMs: number): HeldEffect;
   navigate(place: Place, signal: AbortSignal): Promise<void>;
   settle(signal: AbortSignal): Promise<void>;
   arrived(place: Place): void;
@@ -87,12 +87,12 @@ export class JumpController {
   }
 
   // excerpt:start
-  async jump(place: Place, effect: EffectId, reduced: boolean): Promise<Outcome> {
+  async jump(place: Place, effect: EffectId, durationMs: number, reduced: boolean): Promise<Outcome> {
     if (this.#active) return { kind: "busy" };
     const run: Run = { operation: new AbortController(), motion: new AbortController(), reduced, redraw: true };
     this.#active = run;
     try {
-      const result = await this.perform(run, place, effect);
+      const result = await this.perform(run, place, effect, durationMs);
       try {
         await this.close(run);
       } catch (error) {
@@ -105,7 +105,7 @@ export class JumpController {
     }
   }
 
-  private async perform(run: Run, place: Place, effect: EffectId): Promise<Outcome> {
+  private async perform(run: Run, place: Place, effect: EffectId, durationMs: number): Promise<Outcome> {
     const signal = run.operation.signal;
     const motion = AbortSignal.any([signal, run.motion.signal]);
     let effectFailure: { error: unknown } | undefined;
@@ -114,7 +114,7 @@ export class JumpController {
       if (!run.reduced && effect !== "cut") {
         this.steps.phase("capturing");
         try {
-          run.effect = this.steps.hold(effect);
+          run.effect = this.steps.hold(effect, durationMs);
           const held = run.effect;
           await within(motion, this.deadlines.capture, "No outgoing GPU frame arrived.", () => held.captured);
         } catch (error) {

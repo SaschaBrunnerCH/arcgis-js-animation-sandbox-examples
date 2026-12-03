@@ -1,10 +1,5 @@
 import "./style.css";
 import "@arcgis/map-components/components/arcgis-scene";
-import "@esri/calcite-components/components/calcite-button";
-import "@esri/calcite-components/components/calcite-label";
-import "@esri/calcite-components/components/calcite-option";
-import "@esri/calcite-components/components/calcite-option-group";
-import "@esri/calcite-components/components/calcite-select";
 import ArcGISMap from "@arcgis/core/Map.js";
 import Basemap from "@arcgis/core/Basemap.js";
 import esriConfig from "@arcgis/core/config.js";
@@ -15,6 +10,7 @@ import TileLayer from "@arcgis/core/layers/TileLayer.js";
 import VirtualLighting from "@arcgis/core/views/3d/environment/VirtualLighting.js";
 import { bookmarks, goToBookmark, initialCamera } from "./bookmarks.ts";
 import type { Place } from "./bookmarks.ts";
+import { mountEffectPicker } from "./effect-picker.ts";
 import { Deadline, JumpController, within } from "./jump.ts";
 import type { Outcome } from "./jump.ts";
 import { effectIds, effects, isEffectId } from "./presets.ts";
@@ -22,74 +18,82 @@ import type { EffectId } from "./presets.ts";
 import { ViewpointTransition } from "./transition-node.ts";
 
 const scene = document.querySelector("arcgis-scene")!;
-const controls = document.querySelector<HTMLFieldSetElement>("#controls")!;
-const select = document.querySelector<HTMLCalciteSelectElement>("#effect")!;
-const places = document.querySelector("#bookmarks")!;
+const stage = document.querySelector<HTMLElement>("#view")!;
+const controls = document.querySelector<HTMLFieldSetElement>("#settings")!;
+const select = document.querySelector<HTMLSelectElement>("#effect")!;
+const duration = document.querySelector<HTMLInputElement>("#duration")!;
+const seconds = document.querySelector<HTMLOutputElement>("#seconds")!;
+const play = document.querySelector<HTMLButtonElement>("#replay")!;
+const overview = document.querySelector<HTMLButtonElement>("#overview")!;
+const caption = document.querySelector("#place")!;
+const viewWait = document.querySelector<HTMLElement>("#view-wait")!;
 const status = document.querySelector<HTMLElement>("#status")!;
 const attribution = document.querySelector("#attribution")!;
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const lifetime = new AbortController();
-const buttons = new Map<Place, HTMLCalciteButtonElement>();
 
-let current: Place | undefined = "overview";
+const firstPlace = "domplein";
+let current: Place | undefined;
+let lastComparison: Exclude<Place, "overview"> = firstPlace;
+let movedDuringJump = false;
 let controller: JumpController | undefined;
 let usable = false;
 let lost = false;
 let busy = false;
 let viewDestroyed = false;
 
-const groups = new Map<string, HTMLCalciteOptionGroupElement>();
+const groups = new Map<string, HTMLOptGroupElement>();
 for (const id of effectIds) {
   const { family, label } = effects[id];
   let group = groups.get(family);
   if (!group) {
-    group = document.createElement("calcite-option-group");
+    group = document.createElement("optgroup");
     group.label = family;
     groups.set(family, group);
     select.append(group);
   }
-  const option = document.createElement("calcite-option");
-  option.value = id;
-  option.label = id === "jpeg" ? `${label} (GPU lookalike)` : label;
-  option.selected = id === "crossfade";
-  group.append(option);
+  group.append(new Option(label, id));
 }
+select.value = "crossfade";
+const closePicker = mountEffectPicker(select, document.querySelector<HTMLButtonElement>("#effect-trigger")!,
+  document.querySelector<HTMLElement>("#effect-options")!);
+duration.addEventListener("input", () => { seconds.value = `${duration.valueAsNumber.toFixed(2)} s`; });
+const nextPlace = () => lastComparison === "domplein" ? "lepelenburg" : "domplein";
 
-for (const place of Object.keys(bookmarks) as Place[]) {
-  const button = document.createElement("calcite-button");
-  button.textContent = bookmarks[place].label;
-  button.dataset.place = place;
-  button.addEventListener("click", () => void jump(place));
-  places.append(button);
-  buttons.set(place, button);
-}
+play.addEventListener("click", () => void jump(nextPlace()));
+overview.addEventListener("click", () => void jump("overview"));
 
 function report(phase: string, message: string) {
   status.dataset.phase = phase;
   status.textContent = message;
+  viewWait.hidden = phase !== "holding";
 }
 
 function updateControls() {
   const locked = !usable || lost || busy || viewDestroyed;
-  controls.disabled = select.disabled = locked;
-  scene.inert = busy || viewDestroyed;
-  for (const [place, button] of buttons) {
-    button.disabled = locked;
-    button.appearance = place === current ? "solid" : "outline";
-    if (place === current) button.setAttribute("aria-current", "location");
-    else button.removeAttribute("aria-current");
-  }
+  controls.disabled = locked;
+  if (locked) closePicker?.();
+  scene.inert = !usable || busy || viewDestroyed;
+}
+
+function updateCaption() {
+  const label = current ? bookmarks[current].label : "Current view";
+  caption.textContent = label;
+  if (current) stage.dataset.place = current;
+  else delete stage.dataset.place;
+  play.textContent = `Play ${label} → ${bookmarks[nextPlace()].label}`;
+  overview.disabled = current === "overview";
 }
 
 function describe(result: Outcome, place: Place, effect: EffectId) {
   const label = bookmarks[place].label;
-  if (result.kind === "played") return `At ${label} · ${effects[effect].label}${effect === "jpeg" ? " (GPU lookalike)" : ""} complete.`;
+  if (result.kind === "played") return `At ${label} · ${effects[effect].label} complete.`;
   if (result.kind === "cut") return `At ${label} · direct cut to the live scene.`;
   if (result.kind === "reduced-motion") return `At ${label} · reduced-motion cut to the live scene.`;
-  if (result.kind === "settle-timeout") return `At ${label} · transition incomplete. Showing the live scene while tiles finish loading.`;
+  if (result.kind === "settle-timeout") return "Transition incomplete. Showing the live scene while tiles finish loading.";
   if (result.kind === "effect-unavailable") {
     console.warn("GPU effect unavailable; showing the live scene.", result.error);
-    return `At ${label} · ${effects[effect].label} unavailable; cut to the live scene.`;
+    return `${effects[effect].label} unavailable; cut to the live scene.`;
   }
   if (result.kind === "interrupted") {
     const reason = result.error instanceof Error ? result.error.message : "The camera could not move.";
@@ -105,13 +109,17 @@ function describe(result: Outcome, place: Place, effect: EffectId) {
 async function jump(place: Place) {
   if (!controller || !usable || lost || busy || viewDestroyed || current === place) return;
   const effect = isEffectId(select.value) ? select.value : "crossfade";
+  const durationMs = duration.valueAsNumber * 1000;
   busy = true;
+  movedDuringJump = false;
   updateControls();
   try {
-    const result = await controller.jump(place, effect, motion.matches);
+    const result = await controller.jump(place, effect, durationMs, motion.matches);
     if (!lifetime.signal.aborted && !viewDestroyed && !lost) report(result.kind, describe(result, place, effect));
   } finally {
+    if (movedDuringJump) current = undefined;
     busy = false;
+    updateCaption();
     updateControls();
   }
 }
@@ -173,13 +181,21 @@ async function start() {
     }
   };
   controller = new JumpController({
-    hold: (effect) => new ViewpointTransition(view, effect, (message, redraw) => controller?.interrupt(message, redraw)),
+    hold: (effect, durationMs) =>
+      new ViewpointTransition(view, effect, durationMs, (message, redraw) => controller?.interrupt(message, redraw)),
     navigate: (place, step) => goToBookmark(view, place, step),
     settle,
-    arrived: (place) => { current = place; },
+    arrived: (place) => {
+      movedDuringJump = false;
+      current = place;
+      if (place !== "overview") lastComparison = place;
+    },
     phase: (phase) => {
       if (phase === "capturing") report(phase, "Holding the outgoing GPU frame…");
-      if (phase === "holding") report(phase, "Cutting to the bookmark and waiting for the destination tiles…");
+      if (phase === "holding") {
+        viewWait.textContent = "Opening the destination…";
+        report(phase, "Opening the destination viewpoint…");
+      }
       if (phase === "playing") report(phase, "Playing the GPU transition…");
     },
   });
@@ -197,9 +213,17 @@ async function start() {
       const camera = view.camera;
       return camera && [camera.position?.x, camera.position?.y, camera.position?.z, camera.heading, camera.tilt, camera.fov];
     }, () => {
-      if (!usable || busy || viewDestroyed || !current) return;
+      if (!usable || viewDestroyed) return;
+      if (busy) {
+        movedDuringJump = true;
+        return;
+      }
+      if (!current) return;
       current = undefined;
-      updateControls();
+      updateCaption();
+      if (!lost && ["ready", "played", "cut", "reduced-motion"].includes(status.dataset.phase ?? "")) {
+        report("ready", "Navigating freely. Play to return to the bookmark comparison.");
+      }
     }, { sync: true }),
     watch(() => [view.width, view.height], () => controller?.interrupt("Scene size changed.")),
     watch(() => view.fatalError, (error) => {
@@ -209,7 +233,7 @@ async function start() {
         controller?.interrupt("WebGL context was lost.", false);
         report("interrupted", "WebGL context was lost. Reload if the live scene does not recover.");
       } else if (usable && !busy) {
-        report("ready", "The live scene recovered. Choose a bookmark to try again.");
+        report("ready", "The live scene recovered. Play to try again.");
       }
       updateControls();
     }, { initial: true }),
@@ -219,10 +243,12 @@ async function start() {
   ];
   signal.addEventListener("abort", () => handles.forEach((handle) => handle.remove()), { once: true });
 
-  await within(signal, 6000, "The Utrecht overview did not open.", (step) => goToBookmark(view, "overview", step));
+  await within(signal, 6000, "Domplein did not open.", (step) => goToBookmark(view, firstPlace, step));
+  current = firstPlace;
+  updateCaption();
   try {
     await within(signal, 14000, "Initial Utrecht tiles are still loading.", settle);
-    if (!lost && !viewDestroyed) report("ready", "Choose a bookmark to try Crossfade, or select a different effect.");
+    if (!lost && !viewDestroyed) report("ready", "Choose an effect and duration, then play the comparison.");
   } catch (error) {
     if (!(error instanceof Deadline)) throw error;
     if (!lost && !viewDestroyed) report("ready", "The live scene is available, but some Utrecht tiles are still loading.");

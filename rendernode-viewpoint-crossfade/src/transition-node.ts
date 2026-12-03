@@ -8,8 +8,6 @@ import { GpuEffect } from "./gpu-effects.ts";
 import type { HeldEffect } from "./jump.ts";
 import type { AnimatedEffect } from "./presets.ts";
 
-const duration = 850;
-
 function color(buffer: ManagedFBO, gl: WebGL2RenderingContext) {
   // The documented getTexture().glName handle is omitted from the SDK's FBOTexture declaration.
   const texture = buffer.getTexture(gl.COLOR_ATTACHMENT0) as { glName?: WebGLTexture } | null | undefined;
@@ -34,7 +32,7 @@ export class ViewpointTransition extends RenderNode implements HeldEffect {
   private closing?: Promise<void>;
 
   constructor(
-    view: SceneView, private readonly effect: AnimatedEffect,
+    view: SceneView, private readonly effect: AnimatedEffect, private readonly durationMs: number,
     private readonly interrupt: (message: string, redraw: boolean) => void,
   ) {
     super({ view, consumes: { required: ["final-color"] }, produces: "final-color" });
@@ -99,6 +97,7 @@ export class ViewpointTransition extends RenderNode implements HeldEffect {
       const now = performance.now();
       this.started ??= now;
       const elapsed = now - this.started;
+      const duration = this.durationMs;
       if (elapsed >= duration && this.drewMidpoint) {
         this.completion.resolve();
         this.live.resolve();

@@ -31,31 +31,50 @@
     <link rel="icon" href="data:;base64,=" />
   </head>
 
-  <body class="calcite-mode-light">
+  <body>
     <main>
       <header>
-        <p class="eyebrow">3D scene · Utrecht, Netherlands</p>
+        <p id="eyebrow">3D scene · Utrecht, Netherlands</p>
         <h1>GPU Viewpoint Transitions</h1>
-        <p>Pick an effect, then jump to a bookmark. The camera cuts without flying.</p>
+        <p id="description">Compare two Utrecht viewpoints. Choose an effect and duration, then play the camera cut in 3D.</p>
+        <p class="notice"><strong>Experimental API:</strong> SceneView RenderNode is not stable and may change between SDK releases.</p>
       </header>
-      <p class="notice"><strong>Experimental API:</strong> SceneView RenderNode is not stable and may change between SDK releases.</p>
       <div id="view">
         <arcgis-scene aria-label="Interactive Utrecht 3D scene"></arcgis-scene>
+        <div class="caption"><strong id="place">Utrecht</strong><span id="view-mode">3D scene</span></div>
+        <div id="view-wait" aria-hidden="true">Loading Utrecht…</div>
       </div>
       <p class="credits">
+        <a href="https://www.esri.com/">Powered by Esri</a> ·
         <a href="https://www.arcgis.com/home/item.html?id=8659b0469b684ff7bdef26ab7740b7d1">Utrecht mesh</a>:
         Kavel10 and Esri Nederland · <span id="attribution">Imagery and elevation: Esri and contributors</span>
       </p>
-      <fieldset id="controls" disabled>
-        <legend>Bookmark transition</legend>
-        <calcite-label>
-          Effect
-          <calcite-select id="effect" label="Effect" aria-describedby="effect-note" disabled></calcite-select>
-        </calcite-label>
-        <p id="effect-note">Glitch presets can flicker and play only when you choose a bookmark. JPEG Glitch is a GPU lookalike, not JPEG encoding.</p>
-        <div id="bookmarks" role="group" aria-label="Utrecht bookmarks"></div>
+      <fieldset id="settings" disabled>
+        <legend>Transition controls</legend>
+        <div class="settings-row">
+          <div class="effect-picker">
+            <label id="effect-label" for="effect">Effect</label>
+            <select id="effect" aria-describedby="glitch-note"></select>
+            <button type="button" id="effect-trigger" role="combobox" aria-expanded="false" popovertarget="effect-options"
+              aria-controls="effect-options" aria-haspopup="listbox" aria-labelledby="effect-label effect-value"
+              aria-describedby="glitch-note" hidden>
+              <span id="effect-value">Crossfade</span>
+            </button>
+            <div id="effect-options" role="listbox" aria-labelledby="effect-label" popover></div>
+          </div>
+          <div id="duration-control">
+            <label for="duration">Duration</label>
+            <output id="seconds" for="duration">0.80 s</output>
+            <input id="duration" type="range" min="0.25" max="2" step="0.05" value="0.8" />
+          </div>
+        </div>
+        <div id="actions">
+          <button type="button" id="replay">Play Domplein → Park Lepelenburg</button>
+          <button type="button" id="overview">Utrecht overview</button>
+        </div>
       </fieldset>
       <p id="status" role="status" data-phase="loading">Loading Utrecht terrain and mesh…</p>
+      <p id="glitch-note">Glitch effects can flicker. Only the highlighted preview animates. JPEG Glitch is a GPU lookalike, not JPEG encoding. Reduced motion keeps previews still and skips effects.</p>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
