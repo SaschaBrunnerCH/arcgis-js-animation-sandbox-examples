@@ -17,5 +17,5 @@
   },
   "notices": [{ "kind": "info", "title": "Synthetic data", "message": "Interpolated positions are estimates between authored samples, not observations or a crowd simulation." }],
   "excerpt": "src/tracks.ts",
-  "files": ["src/main.ts", "src/plaza.ts", "src/person.ts", "src/people.ts", "src/replay.ts", "src/tracks.ts", "src/extra-routes.ts", "src/style.css", "src/teal.gltf", "src/ochre.gltf", "src/violet.gltf", "test/tracks.test.ts"]
+  "files": ["src/main.ts", "src/plaza.ts", "src/person.ts", "src/people.ts", "src/replay.ts", "src/tracks.ts", "src/extra-routes.ts", "src/style.css", "src/example-theme.css", "src/teal.gltf", "src/ochre.gltf", "src/violet.gltf", "test/tracks.test.ts"]
 }

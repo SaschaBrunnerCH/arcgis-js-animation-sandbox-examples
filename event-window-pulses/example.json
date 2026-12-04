@@ -30,6 +30,7 @@
   "excerpt": "src/timeline.ts",
   "files": [
     "src/main.ts",
+    "src/example-theme.css",
     "src/style.css",
     "src/ridgecrest.json",
     "src/timeline.ts",

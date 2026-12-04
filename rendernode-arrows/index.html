@@ -8,20 +8,22 @@
     <title>RenderNode arrows</title>
     <link rel="icon" href="data:;base64,=" />
   </head>
-  <body class="calcite-mode-light">
-    <main>
-      <header>
+  <body class="demo-page">
+    <main class="demo-shell">
+      <header class="demo-heading">
         <h1>RenderNode arrows</h1>
         <p>GPU-instanced arrows travel along Limmatquai in a local Zurich scene.</p>
       </header>
-      <arcgis-scene id="view" viewing-mode="local" aria-label="Local scene of Limmatquai in Zurich with moving arrows">
+      <arcgis-scene id="view" class="demo-view" viewing-mode="local" aria-label="Local scene of Limmatquai in Zurich with moving arrows">
         <arcgis-zoom slot="top-left"></arcgis-zoom>
         <arcgis-home slot="top-left"></arcgis-home>
         <arcgis-compass slot="top-left"></arcgis-compass>
-        <calcite-button id="playback" slot="bottom-left" kind="brand" icon-start="play" disabled>Play</calcite-button>
       </arcgis-scene>
-      <p id="status" role="status">Loading scene…</p>
-      <p class="credit">Route traced from <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> (ODbL).</p>
+      <section class="demo-panel" aria-label="Playback">
+        <calcite-button id="playback" kind="brand" icon-start="play" disabled>Play</calcite-button>
+        <p id="status" class="demo-status" role="status">Loading scene…</p>
+      </section>
+      <footer class="demo-credit">Route traced from <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> (ODbL).</footer>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

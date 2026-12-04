@@ -31,8 +31,9 @@ Reset keeps the controls' settings. The preview stays still while your browser
 prefers reduced motion.
 The scene uses Esri's public [World Imagery](https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer)
 and [World Elevation](https://elevation3d.arcgis.com/arcgis/rest/services/WorldElevation3D/Terrain3D/ImageServer).
-They require internet access but no key or sign-in. Imagery and terrain credits
-are shown in the scene. The emitter has no real-time inputs.
+They require internet access but no key or sign-in. Credits are shown in the
+scene, with links to both services below the controls. The emitter has no
+real-time inputs.
 
 ## Try it
 

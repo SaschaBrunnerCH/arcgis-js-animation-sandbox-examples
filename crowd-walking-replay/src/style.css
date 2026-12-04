@@ -1,30 +1,43 @@
-:root {
-  font: 16px/1.5 system-ui, sans-serif;
-  color: #172f36;
-  background: #f0f3ee;
-  --calcite-color-brand: #08747a;
-  --calcite-color-brand-hover: #075e61;
-}
+@import "./example-theme.css" layer(example-theme);
 
-body { margin: 0; }
-main { max-width: 76rem; margin-inline: auto; padding: 1.25rem clamp(1rem, 3vw, 2.5rem); }
-header { margin-bottom: 1rem; }
-h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.4rem); line-height: 1.18; }
-header p { margin: .4rem 0 0; }
-.eyebrow { margin: 0 0 .45rem; color: #30605c; font-size: .79rem; letter-spacing: .09em; text-transform: uppercase; }
-arcgis-scene { display: block; width: 100%; height: clamp(22rem, 62vh, 42rem); background: #e6ede7; }
-@media (max-width: 40rem) and (orientation: portrait) {
-  arcgis-scene { height: auto; aspect-ratio: 1; max-height: 62vh; }
+/* Let the recorder's full-height scene push controls below the capture. */
+.demo-shell {
+  --row-gap: clamp(.5rem, 1.5vh, .875rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
 }
-.panel { background: white; border: 1px solid #b9ccc6; padding: 1rem; }
-.controls { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem .85rem; }
-.controls label { font-weight: 600; }
-.controls output { min-width: 7.5rem; font-variant-numeric: tabular-nums; }
-button { font: inherit; padding: .35rem .65rem; min-width: 4.7rem; }
-input[type="range"] { flex: 1 1 10rem; accent-color: #08747a; }
-.people-controls { margin-block-start: .75rem; }
-.people-controls input { flex: 0 1 17rem; }
-.people-controls output { min-width: 2ch; }
-:is(button, input):focus-visible { outline: 2px solid #075e61; outline-offset: 3px; }
-#status { margin: .6rem 0 0; color: #3a5756; }
-.note { margin-block: .65rem 0; font-size: .88rem; color: #435d5b; }
+.demo-shell > * { flex-shrink: 0; }
+.demo-heading > :last-child { margin-block-end: var(--row-gap); }
+.demo-view { flex: 1 0 auto; block-size: 11rem; }
+.demo-panel { margin-block: var(--row-gap); }
+
+.controls, .range-control { display: flex; align-items: center; gap: .5rem; }
+.controls { flex-wrap: wrap; }
+.timeline-control { flex: 1 1 19rem; min-inline-size: 0; }
+.range-control label { font-weight: 600; }
+.range-control input { flex: 1 1 0; min-inline-size: 0; margin-inline: 0; }
+.range-control output { font-variant-numeric: tabular-nums; text-align: end; }
+#current-time { min-inline-size: 11ch; }
+#people-count { min-inline-size: 3ch; }
+.people-controls { max-inline-size: 23rem; margin-block-start: .5rem; }
+
+button {
+  min-inline-size: 4.7rem;
+  padding: .3rem .6rem;
+  border: 1px solid var(--calcite-color-border-1);
+  border-radius: 4px;
+  background: var(--calcite-color-surface-2);
+  color: inherit;
+  font: inherit;
+}
+button:enabled:hover {
+  color: var(--calcite-color-text-link);
+  border-color: var(--calcite-color-brand);
+}
+button:disabled { color: var(--calcite-color-text-2); opacity: .65; }
+
+@media (max-width: 23rem) {
+  .demo-shell { padding-inline: .5rem; }
+  .timeline-control { flex-basis: 100%; }
+}

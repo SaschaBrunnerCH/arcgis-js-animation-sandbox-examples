@@ -22,6 +22,8 @@ versioned ArcGIS CDN assets (including model decoders), Esri World Imagery,
 and World Elevation are required. The model ships with the app; no login is
 needed. The
 text-only StackBlitz launcher does not support these binary assets.
+The local `src/example-theme.css` copy gives the standalone and catalog
+builds the same light theme.
 
 ## Model and technique
 

@@ -16,7 +16,7 @@ pnpm preview
 
 If Corepack cannot launch pnpm 12, use `npx --yes pnpm@12.23.0` in place of `pnpm`.
 See [AGENTS.md](../AGENTS.md) in the examples repository for contributor guidance.
-`pnpm check` type-checks without bundling. Select **Play** to start the clock and **Pause** to stop at the current position. The display jumps to the first observation at the end of the loop. Vite serves SDK assets locally and emits relative URLs for subdirectory hosting.
+`pnpm check` type-checks without bundling. In the playback panel below the map, select **Play** to start the clock and **Pause** to stop at the current position. The display jumps to the first observation at the end of the loop. Vite emits relative URLs for subdirectory hosting.
 
 ## Basemap
 

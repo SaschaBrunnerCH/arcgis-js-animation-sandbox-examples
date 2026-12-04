@@ -1,0 +1,46 @@
+:root {
+  color-scheme: light;
+  --calcite-color-surface-1: #f7f7f7;
+  --calcite-color-surface-2: #fff;
+  --calcite-color-text-1: #141414;
+  --calcite-color-text-2: #4a4a4a;
+  --calcite-color-text-link: #00619b;
+  --calcite-color-border-1: #d4d4d4;
+  --calcite-color-brand: #007ac2;
+  --calcite-color-brand-hover: #00619b;
+  --calcite-color-brand-press: #004874;
+  --calcite-color-focus: var(--calcite-color-brand);
+}
+
+.demo-page {
+  margin: 0;
+  font: 1rem/1.45 "Avenir Next", Avenir, "Helvetica Neue", system-ui, sans-serif;
+  color: var(--calcite-color-text-1);
+  background: var(--calcite-color-surface-1);
+}
+
+.demo-shell {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: auto minmax(11rem, 1fr) auto auto;
+  gap: clamp(.5rem, 1.5vh, .875rem);
+  max-inline-size: 76rem;
+  block-size: 100dvh;
+  margin-inline: auto;
+  padding: clamp(.75rem, 2vw, 1.5rem);
+}
+
+.demo-heading h1 { margin: 0; font-size: clamp(1.5rem, 3vw, 2.25rem); line-height: 1.15; }
+.demo-heading p { margin: .25rem 0 0; }
+.demo-heading .demo-kicker { margin: 0 0 .25rem; color: var(--calcite-color-text-link); font-size: .8125rem; }
+.demo-view, .demo-panel { box-sizing: border-box; min-inline-size: 0; border: 1px solid var(--calcite-color-border-1); border-radius: 4px; }
+.demo-view { display: block; inline-size: 100%; block-size: 100%; background: #e8eef2; }
+.demo-panel { padding: .625rem .75rem; background: var(--calcite-color-surface-2); }
+.demo-status, .demo-credit { color: var(--calcite-color-text-2); font-size: .875rem; }
+.demo-status { margin: .5rem 0 0; }
+.demo-credit a { color: var(--calcite-color-text-link); }
+.demo-page :is(a, button, input, select, summary):focus-visible {
+  outline: 2px solid var(--calcite-color-focus);
+  outline-offset: 3px;
+}
+.demo-page input[type="range"] { accent-color: var(--calcite-color-brand); }

@@ -1,80 +1,32 @@
-:root {
-  color-scheme: light;
-}
+@import "./example-theme.css" layer(theme);
 
-html,
-body,
-calcite-shell,
-.layout {
-  block-size: 100%;
-  margin: 0;
-}
-
-body {
-  color: #233344;
-  background: #f5f8fa;
-  font: 15px/1.45 system-ui, sans-serif;
-}
-
-.masthead,
-.panel {
-  padding: clamp(14px, 2.4vw, 22px);
-  background: #fff;
-}
-
-.masthead {
-  border-block-end: 1px solid #dce5eb;
-}
-
-.masthead p,
-.masthead h1,
-.panel h2,
-.panel p {
-  margin: 0;
-}
-
-.masthead p {
-  color: #445b70;
-  font-size: 13px;
-}
-
-.masthead h1 {
-  font-size: clamp(20px, 3.4vw, 28px);
-}
-
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(235px, 29vw, 305px);
-}
-
-arcgis-scene {
-  display: block;
-  min-block-size: 0;
-  background: #eaf1f6;
+.demo-shell {
+  grid-template-rows: auto minmax(11rem, 1fr) auto;
 }
 
 .panel {
   display: grid;
-  align-content: start;
-  gap: 12px;
-  overflow: auto;
-  border-inline-start: 1px solid #dce5eb;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: .375rem 1rem;
 }
 
-.panel h2 {
-  font-size: 21px;
-}
+.panel :is(h2, p) { margin: 0; }
+.summary h2 { font-size: 1.125rem; }
+.summary p { font-size: .875rem; }
+#controls { grid-row: span 3; }
+body[data-state="error"] #status { color: #8d2914; }
 
 fieldset {
   min-inline-size: 0;
   margin: 0;
-  padding: 10px 12px 12px;
-  border: 1px solid #dce5eb;
-  border-radius: 8px;
+  padding: .375rem .625rem .5rem;
+  border: 1px solid var(--calcite-color-border-1);
+  border-radius: 4px;
 }
 
 legend {
-  padding-inline: 5px;
+  padding-inline: .25rem;
   font-weight: 650;
 }
 
@@ -83,68 +35,49 @@ legend {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: .5rem;
 }
 
-.range-label {
-  font-size: 13px;
-}
+.range-label { font-size: .875rem; }
+#percentage { font-variant-numeric: tabular-nums; }
 
 input[type="range"] {
   display: block;
   inline-size: 100%;
-  min-block-size: 32px;
-  margin: 2px 0 7px;
-  accent-color: #005e95;
+  min-block-size: 1.75rem;
+  margin: .125rem 0 .375rem;
 }
 
 button {
   flex: 1;
-  min-block-size: 38px;
-  border: 1px solid #005e95;
-  border-radius: 6px;
-  background: #fff;
-  color: #005e95;
+  min-block-size: 2.375rem;
+  border: 1px solid var(--calcite-color-brand-hover);
+  border-radius: 4px;
+  background: var(--calcite-color-surface-2);
+  color: var(--calcite-color-brand-hover);
   font: inherit;
   font-weight: 650;
   cursor: pointer;
 }
 
 button:disabled {
-  opacity: 0.6;
+  opacity: .6;
   cursor: not-allowed;
 }
 
 #toggle {
-  background: #005e95;
-  color: #fff;
+  background: var(--calcite-color-brand-hover);
+  color: var(--calcite-color-surface-2);
 }
 
-:is(button, input):focus-visible {
-  outline: 2px solid #005e95;
-  outline-offset: 3px;
+button:enabled:hover { background: var(--calcite-color-surface-1); }
+#toggle:enabled:hover { background: var(--calcite-color-brand-press); }
+
+@media (max-width: 42rem) {
+  .panel { grid-template-columns: minmax(0, 1fr); }
+  #controls { grid-row: auto; }
 }
 
-#status,
-.credits {
-  color: #445b70;
-  font-size: 13px;
-}
-
-body[data-state="error"] #status {
-  color: #922b24;
-}
-
-@media (max-width: 650px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto;
-  }
-
-  .panel {
-    gap: 7px;
-    max-block-size: 44dvh;
-    border-inline-start: 0;
-    border-block-start: 1px solid #dce5eb;
-  }
+@media (max-width: 22rem) {
+  .demo-heading h1 { font-size: 1.25rem; }
 }

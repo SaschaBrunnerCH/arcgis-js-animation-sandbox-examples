@@ -1,41 +1,50 @@
-:root {
-  font: 16px/1.45 system-ui, sans-serif;
-  color: #172738;
-  background: #eef2f5;
+@import "./example-theme.css";
+
+.demo-shell {
+  --gutter: clamp(.75rem, 2vw, 1.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
 }
 
-body { margin: 0; }
-main { max-width: 90rem; margin: auto; padding: 1.25rem clamp(0.75rem, 3vw, 2.5rem); }
-h1 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.3rem); line-height: 1.15; }
-header p { margin: 0.45rem 0 1rem; }
-
-arcgis-scene {
-  display: block;
-  height: clamp(18rem, 62vh, 46rem);
-  width: 100%;
-  background: #d7e3ed;
-}
+.demo-shell > * { margin-inline: var(--gutter); }
+.demo-heading, .demo-panel, .demo-credit { flex: none; }
+/* The recorder collapses the heading and gives #view the full viewport height. */
+.demo-heading h1 { padding-block-start: var(--gutter); }
+.demo-heading p { padding-block-end: .5rem; }
+.demo-view { flex: 1 0 auto; inline-size: auto; block-size: 0; min-block-size: 11rem; }
+.demo-panel, .demo-credit { margin-block-start: .5rem; }
+.demo-credit { margin-block-end: var(--gutter); }
+.demo-credit p { margin: 0; }
 
 .flight {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(14rem, 20rem);
-  gap: 1rem;
-  padding: 0.85rem 1rem;
-  background: #fff;
+  grid-template-columns: minmax(0, 1fr) minmax(11rem, 15rem);
+  gap: .5rem 1rem;
+  align-items: start;
 }
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
-button { font: inherit; padding: 0.35rem 0.8rem; cursor: pointer; }
+button {
+  min-block-size: 2rem;
+  padding: .2rem .75rem;
+  border: 1px solid var(--calcite-color-text-link);
+  border-radius: 4px;
+  background: var(--calcite-color-surface-2);
+  color: var(--calcite-color-text-link);
+  font: inherit;
+  cursor: pointer;
+}
 #playback { min-width: 5.2rem; }
-button:disabled { cursor: default; }
-button:focus-visible, #seek:focus-visible { outline: 2px solid #006394; outline-offset: 3px; }
+button:hover:enabled { background: var(--calcite-color-surface-1); }
+button:disabled { opacity: .6; cursor: default; }
 output { font-variant-numeric: tabular-nums; }
-.seek { display: flex; align-items: center; gap: 0.6rem; width: min(100%, 30rem); margin: 0.6rem 0; }
-#seek { flex: 1; min-width: 0; margin: 0; min-height: 1.5rem; accent-color: #006394; }
-#status { margin: 0; font-weight: 600; }
-.hint { margin: 0.25rem 0 0; color: #415364; }
+.seek { display: flex; align-items: center; gap: .6rem; max-inline-size: 30rem; margin-block-start: .5rem; }
+#seek { flex: 1; min-inline-size: 0; min-block-size: 1.5rem; margin: 0; }
+#status { font-weight: 600; }
 figure { margin: 0; }
 figcaption { font-size: 0.85rem; font-weight: 650; }
-#route { display: block; width: 100%; max-width: 20rem; background: #f1f5f8; }
+#route { display: block; inline-size: 100%; max-inline-size: 15rem; background: #f1f5f8; }
 #route polyline { fill: none; stroke: #006394; stroke-width: 3; }
 .waypoint { fill: white; stroke: #006394; stroke-width: 1.5; }
 .number { fill: #172738; font-size: 11px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
@@ -43,6 +52,6 @@ figcaption { font-size: 0.85rem; font-weight: 650; }
 .subject, .mountain { fill: #394b5a; }
 .mountain { font-size: 12px; }
 
-@media (max-width: 42rem) {
+@media (max-width: 34rem) {
   .flight { grid-template-columns: 1fr; }
 }

@@ -8,30 +8,32 @@
     <title>Walking Crowd Replay</title>
     <link rel="icon" href="data:;base64,=" />
   </head>
-  <body>
-    <main>
-      <header>
-        <p class="eyebrow">03 / Experimental RenderNode</p>
+  <body class="demo-page">
+    <main class="demo-shell">
+      <header class="demo-heading">
+        <p class="demo-kicker">03 / Experimental RenderNode</p>
         <h1>Walking Crowd Replay</h1>
         <p>The park visitors swing their arms, take steps, and shift their weight as they stop to chat.</p>
       </header>
-      <arcgis-scene id="view" aria-label="Park Lepelenburg in Utrecht showing a crowd with animated limbs"></arcgis-scene>
-      <section class="panel" aria-label="Replay controls">
+      <arcgis-scene id="view" class="demo-view" aria-label="Park Lepelenburg in Utrecht showing a crowd with animated limbs"></arcgis-scene>
+      <section class="demo-panel" aria-label="Replay controls">
         <div class="controls">
           <button type="button" id="play" disabled>Play</button>
           <button type="button" id="reset" disabled>Reset</button>
-          <label for="time">Replay time</label>
-          <input id="time" type="range" min="0" max="24" step="0.05" value="0" disabled />
-          <output id="current-time" for="time" aria-live="off">0.0 / 24 s</output>
+          <div class="range-control timeline-control">
+            <label for="time">Replay time</label>
+            <input id="time" type="range" min="0" max="24" step="0.05" value="0" disabled />
+            <output id="current-time" for="time" aria-live="off">0.0 / 24 s</output>
+          </div>
         </div>
-        <div class="controls people-controls">
+        <div class="range-control people-controls">
           <label for="people">People</label>
           <input id="people" type="range" min="1" max="100" value="18" disabled />
           <output id="people-count" for="people" aria-live="off">18</output>
         </div>
-        <p id="status" role="status">Loading 3D scene…</p>
+        <p id="status" class="demo-status" role="status">Loading 3D scene…</p>
       </section>
-      <p class="note">Park Lepelenburg, Utrecht · The outline marks the replay area. The visitors and their routes are fictional.</p>
+      <footer class="demo-credit note">Park Lepelenburg, Utrecht · The outline marks the replay area. The visitors and their routes are fictional.</footer>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

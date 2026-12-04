@@ -20,5 +20,5 @@
     { "kind": "info", "title": "Experimental RenderNode API", "message": "Depth-tested sprites can be hidden by terrain; they do not form a volumetric simulation." }
   ],
   "excerpt": "src/emitter.ts",
-  "files": ["src/main.ts", "src/emitter.ts", "src/plume-node.ts", "src/particle-order.ts", "src/lava.ts", "src/preset.ts", "src/style.css", "test/emitter.test.ts", "test/lava.test.ts"]
+  "files": ["src/main.ts", "src/emitter.ts", "src/plume-node.ts", "src/particle-order.ts", "src/lava.ts", "src/preset.ts", "src/style.css", "src/example-theme.css", "test/emitter.test.ts", "test/lava.test.ts"]
 }

@@ -20,5 +20,5 @@
     { "kind": "info", "title": "Synthetic data", "message": "The park is real, but the trajectories are fictional. No people were tracked." }
   ],
   "excerpt": "src/rig.ts",
-  "files": ["src/main.ts", "src/plaza.ts", "src/people.ts", "src/replay.ts", "src/tracks.ts", "src/extra-routes.ts", "src/rig.ts", "src/crowd-node.ts", "src/export-standing-model.ts", "src/style.css", "test/rig.test.ts"]
+  "files": ["src/main.ts", "src/plaza.ts", "src/people.ts", "src/replay.ts", "src/tracks.ts", "src/extra-routes.ts", "src/rig.ts", "src/crowd-node.ts", "src/export-standing-model.ts", "src/style.css", "src/example-theme.css", "test/rig.test.ts"]
 }

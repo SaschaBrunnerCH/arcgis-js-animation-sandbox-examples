@@ -16,6 +16,7 @@ Use Node.js 24.11+ and pnpm 12.23.0. Run `pnpm install --frozen-lockfile`,
 
 The public [Utrecht integrated mesh](https://www.arcgis.com/home/item.html?id=8659b0469b684ff7bdef26ab7740b7d1)
 is credited to Kavel10 and Esri Nederland. Imagery and terrain are provided by
-Esri and its contributors. Shader presets come from MIT-licensed
+Esri and its contributors. Scene attribution is listed below the viewport so
+it can wrap on narrow screens. Shader presets come from MIT-licensed
 [VFX-JS](https://github.com/fand/vfx-js). The example is inspired by
 [MapLibre VFX Jump](https://github.com/yutannihilation/maplibre-vfx-jump).

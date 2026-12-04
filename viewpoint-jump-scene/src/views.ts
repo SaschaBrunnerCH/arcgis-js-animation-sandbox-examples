@@ -64,6 +64,7 @@ async function openScene(mount: Mount, signal: AbortSignal): Promise<BookmarkVie
   ]);
   signal.throwIfAborted();
   const element = document.createElement("arcgis-scene");
+  element.hideAttribution = true;
   const mesh = new IntegratedMesh3DTilesLayer({ portalItem: { id: meshId } });
   element.map = new ArcGISMap({ basemap: tiles("World_Imagery"), ground: "world-elevation", layers: [mesh] });
   element.viewingMode = "global";

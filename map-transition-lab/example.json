@@ -17,5 +17,5 @@
   },
   "notices": [{ "kind": "warning", "title": "Some effects flicker", "message": "Only the highlighted dropdown thumbnail animates. Full-size effects play on request. Reduced motion skips all animation." }],
   "excerpt": "src/jump.ts",
-  "files": ["src/main.ts", "src/configuration.ts", "src/demo-config.ts", "src/bookmarks.ts", "src/views.ts", "src/jump.ts", "src/effect-player.ts", "src/presets.ts", "src/style.css", "src/effect-picker.ts", "src/effect-thumbnails.json"]
+  "files": ["src/main.ts", "src/configuration.ts", "src/demo-config.ts", "src/bookmarks.ts", "src/views.ts", "src/jump.ts", "src/effect-player.ts", "src/presets.ts", "src/style.css", "src/example-theme.css", "src/effect-picker.ts", "src/effect-thumbnails.json"]
 }

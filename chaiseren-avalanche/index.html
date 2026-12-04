@@ -8,15 +8,15 @@
     <title>Raster Frame Replay</title>
     <link rel="icon" href="data:;base64,=" />
   </head>
-  <body>
-    <main>
-      <header>
+  <body class="demo-page">
+    <main class="demo-shell">
+      <header class="demo-heading">
         <h1>Raster Frame Replay</h1>
         <p>Replay saved grid frames as a raster draped over 3D terrain. Demo data: the Chaiseren avalanche simulation near Davos, Switzerland.</p>
-        <p id="run-summary"></p>
+        <p id="run-summary" class="demo-status"></p>
       </header>
-      <arcgis-scene id="view" viewing-mode="local" aria-label="Local 3D scene of the Chaiseren avalanche path"></arcgis-scene>
-      <section class="replay" aria-label="Avalanche playback">
+      <arcgis-scene id="view" class="demo-view" viewing-mode="local" aria-label="Local 3D scene of the Chaiseren avalanche path"></arcgis-scene>
+      <section class="demo-panel replay" aria-label="Avalanche playback">
         <div class="controls">
           <button type="button" id="play" disabled>Play</button>
           <button type="button" id="reset" disabled>Reset</button>
@@ -36,7 +36,7 @@
           </label>
           <output id="model-time" for="seek">0.00 s</output>
         </div>
-        <p id="status" role="status">Loading Swiss terrain and basemap…</p>
+        <p id="status" class="demo-status" role="status">Loading Swiss terrain and basemap…</p>
         <div class="legend">
           <span><span class="ramp" aria-hidden="true"></span> Modeled thickness: 0.1–3.2 m</span>
           <span><span class="release" aria-hidden="true"></span> Model release areas</span>
@@ -44,8 +44,10 @@
         </div>
         <p>Modeled thickness at upper-track control cell: <strong id="sample">—</strong></p>
       </section>
-      <p class="notice"><strong>Research simulation, not a forecast.</strong> This replay covers the full model run, not the full historical event. The observed outline is a static reference.</p>
-      <p class="credit">Model: AvaFrame. Source geometry: <a href="https://doi.org/10.5281/zenodo.23955799">AvaFrameData</a> and <a href="https://doi.org/10.5281/zenodo.15796703">Glaus et al.</a> Terrain and basemap: Esri Switzerland, © swisstopo.</p>
+      <footer class="demo-credit">
+        <p class="notice"><strong>Research simulation, not a forecast.</strong> This replay covers the full model run, not the full historical event. The observed outline is a static reference.</p>
+        <p class="credit">Model: AvaFrame. Source geometry: <a href="https://doi.org/10.5281/zenodo.23955799">AvaFrameData</a> and <a href="https://doi.org/10.5281/zenodo.15796703">Glaus et al.</a> Terrain and basemap: Esri Switzerland, © swisstopo.</p>
+      </footer>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

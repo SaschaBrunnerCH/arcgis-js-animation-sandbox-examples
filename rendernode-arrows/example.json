@@ -32,6 +32,7 @@
     "src/main.ts",
     "src/route-arrows.ts",
     "src/style.css",
+    "src/example-theme.css",
     "src/route.json",
     "src/config.ts"
   ]

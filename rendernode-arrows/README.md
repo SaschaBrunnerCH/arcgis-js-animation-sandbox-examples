@@ -17,6 +17,8 @@ If Corepack cannot launch pnpm 12, use `npx --yes pnpm@12.23.0` in place of `pnp
 See [AGENTS.md](../AGENTS.md) in the examples repository for contributor guidance.
 `pnpm check` type-checks without bundling. Select **Play** to start motion and **Pause** to stop at the current position. Vite serves SDK assets locally and emits relative URLs for subdirectory hosting.
 
+The light example shell uses the bundled `src/example-theme.css`, a byte-identical copy of the examples repository's shared theme. The standalone app and catalog export both use this local copy.
+
 ## Basemap
 
 Every map shows the Light Gray Canvas basemap through the legacy basemap id `gray-vector` ([Map basemap ids](https://developers.arcgis.com/javascript/latest/references/core/Map/#basemap-id)). It loads without an API key or sign-in.

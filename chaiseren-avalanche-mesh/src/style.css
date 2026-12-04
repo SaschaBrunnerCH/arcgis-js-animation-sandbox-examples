@@ -1,84 +1,65 @@
-* { box-sizing: border-box; }
+@import "./example-theme.css" layer(example-theme);
 
-body {
-  margin: 0;
-  color: #17283a;
-  background: #f5f8fc;
-  font: 1rem/1.5 system-ui, sans-serif;
+/* Let the recorder's full-height scene push controls below the capture. */
+.demo-shell {
+  --row-gap: clamp(.5rem, 1.5vh, .875rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
 }
+.demo-shell > * { flex-shrink: 0; }
+.demo-heading > :last-child { margin-block-end: var(--row-gap); }
+.demo-view { flex: 1 0 auto; block-size: 11rem; }
+.demo-panel { margin-block: var(--row-gap); }
 
-main {
-  max-width: 90rem;
-  margin: auto;
-  padding: clamp(0.75rem, 3vw, 2rem);
-}
-
-h1 {
-  margin: 0;
-  font-size: clamp(1.5rem, 4vw, 2.4rem);
-  line-height: 1.15;
-}
-
-p { margin: 0.45rem 0 0; }
-
-arcgis-scene {
-  display: block;
-  height: clamp(18rem, 62vh, 46rem);
-  margin-top: 1rem;
-  border: 1px solid #aebaca;
-}
-
-.replay {
-  padding: 0.8rem;
-  background: white;
-  border: 1px solid #aebaca;
-  border-top: 0;
-}
-
-.controls, .legend, .legend > * {
+#run-summary, .legend, .sample { color: var(--calcite-color-text-2); font-size: .875rem; }
+.controls, .actions, .pace, .timeline, .legend, .legend > * {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 0.55rem;
+  gap: .375rem;
 }
+.controls, .actions, .legend { flex-wrap: wrap; }
+.controls { gap: .5rem .75rem; }
 
-button, select {
-  border: 1px solid #245779;
-  border-radius: 0.25rem;
-  background: white;
-  color: #17466a;
+.demo-panel :is(button, select) {
+  padding: .25rem .5rem;
+  border: 1px solid var(--calcite-color-border-1);
+  border-radius: 4px;
+  background: var(--calcite-color-surface-2);
+  color: inherit;
   font: inherit;
-  padding: 0.3rem 0.65rem;
 }
+.demo-panel :is(button, select):enabled:hover { border-color: var(--calcite-color-brand); }
+.demo-panel :disabled { opacity: .65; }
+#play { min-inline-size: 4.7rem; background: var(--calcite-color-brand); color: white; }
+#play:enabled:hover { background: var(--calcite-color-brand-hover); }
 
-#play {
-  background: #133f65;
-  color: white;
-  min-width: 4.7rem;
-}
-
-button:disabled, input:disabled, select:disabled { opacity: 0.55; }
-
-:focus-visible { outline: 2px solid #854700; outline-offset: 3px; }
-
-.pace {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.seek {
-  flex: 1 1 16rem;
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-}
-
-.seek input { min-width: 4rem; flex: 1; }
-#model-time { min-width: 5.2rem; font-variant-numeric: tabular-nums; }
-.legend { margin-top: 0.5rem; gap: 0.35rem 1rem; }
-.legend span span, .legend label span { width: 2rem; }
-.ramp { height: 0.7rem; background: linear-gradient(90deg, #39b0e7, #072295); }
+.timeline { flex: 1 1 19rem; min-inline-size: 0; }
+.timeline input { flex: 1 1 0; min-inline-size: 0; margin-inline: 0; }
+#model-time { min-inline-size: 8ch; text-align: end; font-variant-numeric: tabular-nums; }
+.legend { margin-block-start: .25rem; column-gap: 1rem; }
+.legend :is(.ramp, .release, .observed) { flex: 0 0 1.5rem; }
+.ramp { block-size: .7rem; background: linear-gradient(90deg, #39b0e7, #072295); }
 .release { border-top: 3px solid #8c3409; }
 .observed { border-top: 3px dashed #852888; }
-.notice, .credit { font-size: 0.9rem; }
+.sample, .notice, .credit { margin: 0; }
+.sample, .credit { margin-block-start: .25rem; }
+
+@media (max-width: 40rem) {
+  .demo-shell { --row-gap: .5rem; }
+  .demo-heading p, .controls { font-size: .875rem; }
+  .demo-heading p, .demo-panel, .demo-credit { line-height: 1.35; }
+  .demo-panel :is(button, select) { min-block-size: 1.75rem; padding: .125rem .375rem; }
+  .controls { gap: .375rem .625rem; }
+  .legend { gap: .25rem .625rem; }
+}
+
+@media (max-width: 23rem) {
+  .demo-shell { --row-gap: .4375rem; padding: .5rem; }
+  .demo-panel { padding: .4375rem .625rem; }
+  .pace:has(:is(#mesh-shape, #relief)) {
+    flex: 1 1 calc((100% - .625rem) / 2);
+    min-inline-size: 0;
+  }
+  .timeline { flex-basis: 100%; }
+}

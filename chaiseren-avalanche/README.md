@@ -16,6 +16,8 @@ pnpm dev
 
 If Corepack cannot launch pnpm 12, use `npx --yes pnpm@12.23.0` in place of `pnpm`. `pnpm preview` serves the production build. Generated with Esri's [Vite starter workflow](https://developers.arcgis.com/javascript/latest/ai-assisted-development/create-a-new-app/) (`npx @arcgis/create@5.2.9 -n chaiseren-avalanche -t vite`).
 
+`src/example-theme.css` is a local copy of the [shared light theme](../shared/example-theme.css) so this project can be built and exported on its own. Replay-specific layout and legend styles are in `src/style.css`.
+
 Select **Play** to step through all 48 saved model times, **Pause** to hold, or scrub directly to any saved time. Use **Speed** to choose 2×, 4×, 8×, 16×, or 32×, and enable **Loop replay** to restart automatically after a short hold on the final state. With the scene stationary, compare the modeled footprint and the numeric control cell, then toggle the historical dense-flow outline. **Reset** rewinds the model; **Reset view** restores the camera.
 
 ## Data and adaptation

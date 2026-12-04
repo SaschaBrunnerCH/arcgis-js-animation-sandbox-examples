@@ -30,6 +30,7 @@
   "excerpt": "src/buffer.ts",
   "files": [
     "src/buffer.ts",
+    "src/example-theme.css",
     "src/main.ts",
     "src/route-shapes.ts",
     "src/style.css",

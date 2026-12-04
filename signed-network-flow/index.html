@@ -9,16 +9,16 @@
     <link rel="icon" href="data:;base64,=" />
   </head>
 
-  <body class="calcite-mode-light">
-    <main>
-      <header>
-        <p class="eyebrow">Cross-border power · 2 Jan 2025</p>
+  <body class="demo-page calcite-mode-light">
+    <main class="demo-shell">
+      <header class="demo-heading">
+        <p class="demo-kicker">Cross-border power · 2 Jan 2025</p>
         <h1>Electricity across European borders</h1>
-        <p class="intro">Compare 07:45 and 08:00 UTC: power on the France–Switzerland link reverses while the line stays put.</p>
+        <p>Compare 07:45 and 08:00 UTC: France–Switzerland flow reverses on the same link.</p>
       </header>
       <div class="workspace">
         <section class="map-area" aria-label="Map and key">
-          <div class="map-frame">
+          <div class="map-frame demo-view">
             <arcgis-map id="view" aria-label="Overview of selected European electricity interfaces">
               <arcgis-zoom slot="top-left"></arcgis-zoom>
               <arcgis-home slot="top-left"></arcgis-home>
@@ -33,30 +33,34 @@
             <span>Gray: solid zero, dashed missing</span>
           </p>
         </section>
-        <section class="readout" aria-label="Historical playback and link readings">
-          <div class="time-heading">
-            <output id="time-readout" for="seek" aria-live="off">07:45 UTC</output>
-            <span id="interval">07:45–08:00 hold</span>
-          </div>
-          <div class="buttons">
-            <calcite-button id="play" icon-start="play" disabled>Play</calcite-button>
-            <calcite-button id="reset" appearance="outline" icon-start="reset" disabled>Reset</calcite-button>
+        <section class="readout demo-panel" aria-label="Historical playback and link readings">
+          <div class="transport">
+            <div class="time-heading">
+              <output id="time-readout" for="seek" aria-live="off">07:45 UTC</output>
+              <span id="interval">07:45–08:00 hold</span>
+            </div>
+            <div class="buttons">
+              <calcite-button id="play" icon-start="play" disabled>Play</calcite-button>
+              <calcite-button id="reset" appearance="outline" icon-start="reset" disabled>Reset</calcite-button>
+            </div>
           </div>
           <label class="sr-only" for="seek">Replay time in UTC</label>
           <input id="seek" type="range" min="0" max="74" value="15" step="1" disabled />
           <div id="stops" role="group" aria-label="Jump to a reported UTC interval"></div>
-          <p id="playback-status" role="status"></p>
-          <label class="focus" for="border">Border focus <select id="border"><option value="">Europe overview</option></select></label>
-          <p id="coverage" class="sign-note"></p>
+          <p id="playback-status" class="demo-status" role="status"></p>
+          <div class="reading-heading">
+            <label class="focus" for="border">Border focus <select id="border"><option value="">Europe overview</option></select></label>
+            <p id="coverage" class="sign-note"></p>
+          </div>
           <dl id="links"></dl>
-          <p class="sign-note">One source per border/time, priority CH → DE → FR → ES → PL → NO. Coverage is for these reports, not all of Europe.</p>
+          <p class="sign-note">One source per border and time: CH → DE → FR → ES → PL → NO. These reports do not cover all of Europe.</p>
         </section>
       </div>
-      <p class="credit">
+      <footer class="credit demo-credit">
         Indicative links, not conductors. Arrow motion shows direction, not travel speed.
         Data © <a href="https://energy-charts.info/">Energy-Charts.info, Fraunhofer ISE</a>
         (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).
-      </p>
+      </footer>
       <noscript>JavaScript is required for map and playback controls.</noscript>
     </main>
     <script type="module" src="/src/main.ts"></script>

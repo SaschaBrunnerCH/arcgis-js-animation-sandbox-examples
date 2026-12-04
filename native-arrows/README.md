@@ -1,6 +1,6 @@
 # Native CIM arrows
 
-Play repeated, directional arrows along Bahnhofstrasse in Zurich. The ArcGIS Maps SDK for JavaScript **5.2.9** handles marker placement and motion; map components and Calcite provide the zoom, home and Play controls on the map.
+Play repeated, directional arrows along Bahnhofstrasse in Zurich. The ArcGIS Maps SDK for JavaScript **5.2.9** handles marker placement and motion. Zoom and Home are on the map; the Play/Pause control and its status are below it.
 
 ## Run
 

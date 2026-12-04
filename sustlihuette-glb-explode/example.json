@@ -31,6 +31,7 @@
   "files": [
     "src/explode.ts",
     "src/main.ts",
+    "src/example-theme.css",
     "src/style.css",
     "src/models/01-basement.glb",
     "src/models/02-ground-floor.glb",

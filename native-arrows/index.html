@@ -8,19 +8,21 @@
     <title>Native CIM arrows</title>
     <link rel="icon" href="data:;base64,=" />
   </head>
-  <body class="calcite-mode-light">
-    <main>
-      <header>
+  <body class="demo-page calcite-mode-light">
+    <main class="demo-shell">
+      <header class="demo-heading">
         <h1>Native CIM arrows</h1>
         <p>Arrows show the flow direction along Bahnhofstrasse in Zurich.</p>
       </header>
-      <arcgis-map id="view" aria-label="Map of Bahnhofstrasse in Zurich with direction arrows">
+      <arcgis-map id="view" class="demo-view" aria-label="Map of Bahnhofstrasse in Zurich with direction arrows">
         <arcgis-zoom slot="top-left"></arcgis-zoom>
         <arcgis-home slot="top-left"></arcgis-home>
-        <calcite-button id="playback" slot="bottom-left" kind="brand" icon-start="play" disabled>Play</calcite-button>
       </arcgis-map>
-      <p id="status" role="status">Loading map…</p>
-      <p class="credit">Route traced from <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> (ODbL).</p>
+      <section class="demo-panel" aria-label="Arrow playback">
+        <calcite-button id="playback" kind="brand" icon-start="play" disabled>Play</calcite-button>
+        <p id="status" class="demo-status" role="status">Loading map…</p>
+      </section>
+      <footer class="demo-credit">Route traced from <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> (ODbL).</footer>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
