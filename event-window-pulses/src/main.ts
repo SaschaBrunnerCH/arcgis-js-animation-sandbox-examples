@@ -274,6 +274,29 @@ function selectOnClick(view: MapView | SceneView, layer: GraphicsLayer, panel: H
   });
 }
 
+function fitAtlasHome(view: MapView) {
+  const home = atlas.querySelector("arcgis-home")!;
+  const center = view.center.clone();
+  const initialScale = view.scale;
+  const scalePerMetrePerPixel = initialScale / view.resolution;
+  const offsets = records.map(({ longitude, latitude }) => lngLatToXY(longitude, latitude));
+  const spanX = 2 * Math.max(...offsets.map(([x]) => Math.abs(x - center.x)));
+  const spanY = 2 * Math.max(...offsets.map(([, y]) => Math.abs(y - center.y)));
+  let homeScale = initialScale;
+  view.addHandles(watch(() => [view.width, view.height], ([width, height]) => {
+    if (width <= 0 || height <= 0) return;
+    // Reserve room for the point outline and the SDK attribution in compact panes.
+    const resolution = Math.max(spanX / Math.max(1, width - 48), spanY / Math.max(1, height - 48));
+    const scale = Math.max(initialScale, resolution * scalePerMetrePerPixel);
+    const atHome = Math.abs(view.scale - homeScale) < homeScale * .002
+      && Math.hypot(view.center.x - center.x, view.center.y - center.y) < 2 * view.resolution;
+    homeScale = scale;
+    const target = new Viewpoint({ targetGeometry: center, scale });
+    home.viewpoint = target;
+    if (atHome && Math.abs(view.scale - scale) > 1) view.viewpoint = target;
+  }, { initial: true }));
+}
+
 async function prepareAtlas() {
   const fail = () => {
     demo.dataset.mapState = "unavailable";
@@ -294,6 +317,7 @@ async function prepareAtlas() {
     const view = atlas.view;
     await Promise.all([view.whenLayerView(epicenters), view.whenLayerView(atlasRipples)]);
     if (demo.dataset.mapState === "unavailable") return;
+    fitAtlasHome(view);
     selectOnClick(view, epicenters, atlasPanel);
     watch(() => view.fatalError || view.readyState === "rendering-error", error => { if (error) fail(); });
     demo.dataset.mapState = "ready";
@@ -337,7 +361,7 @@ async function prepareDepth() {
       viewingMode: "local",
       clippingArea,
       // Start below the flat surface so it cannot hide shallow events.
-      camera: { position: point(-117.61, 35.29, -9_400), heading: 10, tilt: 89, fov: innerWidth < 650 ? 68 : 64 },
+      camera: { position: point(-117.61, 35.29, -9_400), heading: 10, tilt: 89, fov: innerWidth < 650 ? 78 : 64 },
       environment: { background: { type: "color", color: "#f0e2d0" }, atmosphereEnabled: false, starsEnabled: false },
       ui: { components: [] },
     });

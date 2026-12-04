@@ -55,7 +55,7 @@ export function mountEffectPicker(select: HTMLSelectElement, trigger: HTMLButton
   const close = () => { if (isOpen()) list.hidePopover(); };
 
   const updateSelection = () => {
-    value.textContent = select.selectedOptions[0].label;
+    value.textContent = select.value === "jpeg" ? "JPEG Glitch" : select.selectedOptions[0].label;
     for (const row of rows) row.setAttribute("aria-selected", String(row.dataset.value === select.value));
   };
 
