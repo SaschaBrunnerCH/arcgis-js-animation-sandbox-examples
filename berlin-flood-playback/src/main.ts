@@ -1,6 +1,5 @@
 import "@esri/calcite-components/main.css";
 import "./style.css";
-import "@esri/calcite-components/components/calcite-shell";
 import "@arcgis/map-components/components/arcgis-scene";
 import WebScene from "@arcgis/core/WebScene.js";
 import esriConfig from "@arcgis/core/config.js";
@@ -103,7 +102,7 @@ async function setup(fixture: Fixture) {
     const action = animation !== undefined ? "Pause" : seconds === last ? "Replay" : "Play";
     if (play.textContent !== action) play.textContent = action;
     play.disabled = preference.matches;
-    const phase = preference.matches ? "Reduced motion: seek to compare stills."
+    const phase = preference.matches ? "Reduced motion: seek."
       : animation !== undefined ? "Playing." : seconds === last ? "Complete. Holding the last frame." : "Paused.";
     const detail = sample.before !== sample.after ? "Smooth: interpolating between saved frames."
       : seconds === fixture.seconds[sample.before] || mode === "smooth" ? "At a saved model time."
