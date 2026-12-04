@@ -50,6 +50,19 @@ const camera = new Camera({
   tilt: 68.8490171429953,
 });
 
+function homeCamera() {
+  const home = camera.clone();
+  const { width, height } = scene.getBoundingClientRect();
+  const aspect = width / height;
+  const referenceAspect = 1.9;
+  if (height > 0 && aspect > referenceAspect) {
+    // ArcGIS reports diagonal FOV. Preserve the vertical angle in short, wide scenes.
+    const diagonal = Math.tan(home.fov * Math.PI / 360) * Math.hypot(aspect, 1) / Math.hypot(referenceAspect, 1);
+    home.fov = Math.min(100, Math.atan(diagonal) * 360 / Math.PI);
+  }
+  return home;
+}
+
 function outline(url: string, title: string, color: string, style: "solid" | "dash") {
   return new GeoJSONLayer({
     url, title,
@@ -76,7 +89,7 @@ async function setup() {
   observed.visible = observedToggle.checked;
   summary.textContent = `${frames.length} saved states from release to the solver's stopping point at ${duration.toFixed(2)} s.`;
   scene.spatialReference = spatialReference;
-  scene.camera = camera.clone();
+  scene.camera = homeCamera();
   const map = new ArcGISMap({
     basemap: new Basemap({ baseLayers: [basemapLayer], title: "LV95 Swiss Light Gray Canvas" }),
     ground: { layers: [terrain] },
@@ -178,7 +191,7 @@ async function setup() {
   reset.addEventListener("click", () => seekTo(0));
   seek.addEventListener("input", () => seekTo(Number(seek.value)));
   observedToggle.addEventListener("change", () => { observed.visible = observedToggle.checked; });
-  home.addEventListener("click", () => { scene.camera = camera.clone(); });
+  home.addEventListener("click", () => { scene.camera = homeCamera(); });
   seek.max = String(frames.length - 1);
   showFrame(0);
   for (const control of [play, reset, seek, speed, loop, observedToggle, home]) control.disabled = false;

@@ -1,4 +1,5 @@
 import "./style.css";
+import { watch } from "@arcgis/core/core/reactiveUtils.js";
 import { bookmarks } from "./bookmarks.ts";
 import type { Dimension, Shot } from "./bookmarks.ts";
 import { config } from "./configuration.ts";
@@ -32,6 +33,7 @@ const settleTimeout = { "2d": 5000, "3d": 15000 };
 const starting: Shot = { dimension: config.dimension, place: config.initial };
 let current = starting;
 let activeView: BookmarkView;
+let creditWatch: ReturnType<typeof watch> | undefined;
 let running = false;
 let mounted = false;
 
@@ -68,9 +70,6 @@ function refresh() {
   stage.dataset.dimension = mode;
   byId("place").textContent = bookmarks[place].label;
   byId("view-mode").textContent = mode === "2d" ? "2D map" : "3D scene";
-  const credits = activeView.view.attributionItems.map(item => item.text.trim()).filter(Boolean);
-  if (mode === "3d") credits.unshift("Utrecht mesh: Kavel10 and Esri Nederland");
-  byId("credits").textContent = [...new Set(credits)].join(" · ") || "Basemap: Esri and contributors";
   dimension.value = mode;
   for (const button of actions.querySelectorAll<HTMLButtonElement>("button[data-place]")) {
     button.setAttribute("aria-pressed", String(button.dataset.place === place));
@@ -80,6 +79,16 @@ function refresh() {
     toggle.textContent = mode === "2d" ? "Reveal Domplein in 3D" : "Return to the 2D map";
   }
   if (config.mode === "lab") byId("replay").textContent = labJumpLabel();
+}
+
+function watchCredits({ view }: BookmarkView, mode: Dimension) {
+  creditWatch?.remove();
+  const footer = byId("credits");
+  creditWatch = watch(() => {
+    const credits = view.attributionItems.map(item => item.text.trim()).filter(Boolean);
+    if (mode === "3d") credits.unshift("Utrecht mesh: Kavel10 and Esri Nederland");
+    return [...new Set(credits)].join(" · ") || "Basemap: Esri and contributors";
+  }, (text) => { footer.textContent = text; }, { initial: true });
 }
 
 function reportError(error: unknown) {
@@ -106,9 +115,11 @@ function selectView(shot: Shot) {
       signal.throwIfAborted();
       await next.show(shot.place, signal);
       signal.throwIfAborted();
+      const changed = activeView !== next;
       activeView = next;
       current = shot;
       if (mounted) stage.dataset.live = shot.dimension;
+      if (changed) watchCredits(next, shot.dimension);
       views.set(shot.dimension, next);
       return next;
     } catch (error) {
@@ -236,7 +247,9 @@ if (config.mode === "jump") {
 }
 
 window.addEventListener("pagehide", (event) => {
-  if (!event.persisted) effectPlayer.destroy();
+  if (event.persisted) return;
+  creditWatch?.remove();
+  effectPlayer.destroy();
 });
 
 async function start() {
